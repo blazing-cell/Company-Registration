@@ -1,0 +1,449 @@
+
+<div class="add-layout">
+
+
+  <main class="main-content">
+<div class="page-header">
+  <div class="header-content">
+    <button
+      type="button"
+      class="back-btn"
+      (click)="goBack()">
+      <span aria-hidden="true">←</span>
+     Go Back
+    </button>
+
+    <h1>Add Company</h1>
+    <p>Register a new company in CompanyHub.</p>
+  </div>
+
+  <div class="required-note">
+    <span class="required-star">*</span> Required fields
+  </div>
+</div>
+
+    <form
+      class="company-form"
+      #companyForm="ngForm"
+      (ngSubmit)="saveCompany()"
+      novalidate>
+
+      <!-- Basic Information -->
+      <section class="form-section">
+        <h2>Basic Information</h2>
+        <p>Enter the company's basic registration details.</p>
+
+        <div class="form-grid">
+
+          <!-- Company Name -->
+          <div class="form-group">
+            <label for="name">Company Name *</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              [(ngModel)]="company.name"
+              #nameField="ngModel"
+              required
+              maxlength="150"
+              placeholder="Enter company name"
+              [class.invalid]="nameField.invalid && (nameField.touched || companyForm.submitted)"
+            />
+
+            @if (nameField.invalid && (nameField.touched || companyForm.submitted)) {
+              <small class="error-message">
+                @if (nameField.errors?.['required']) {
+                  Company name is required.
+                } @else if (nameField.errors?.['maxlength']) {
+                  Company name cannot exceed 150 characters.
+                }
+              </small>
+            }
+          </div>
+
+          <!-- Legal Name -->
+          <div class="form-group">
+            <label for="legalName">Legal Name</label>
+            <input
+              id="legalName"
+              name="legalName"
+              type="text"
+              [(ngModel)]="company.legalName"
+              placeholder="Enter legal name"
+            />
+          </div>
+
+          <!-- Trade Name -->
+          <div class="form-group">
+            <label for="tradeName">Trade Name</label>
+            <input
+              id="tradeName"
+              name="tradeName"
+              type="text"
+              [(ngModel)]="company.tradeName"
+              placeholder="Enter trade name"
+            />
+          </div>
+
+          <!-- Company Type -->
+          <div class="form-group">
+            <label for="type">Company Type *</label>
+            <select
+              id="type"
+              name="type"
+              [(ngModel)]="company.type"
+              #typeField="ngModel"
+              required
+              [class.invalid]="typeField.invalid && (typeField.touched || companyForm.submitted)"
+            >
+              <option value="" disabled>Select company type</option>
+              <option value="Pvt Ltd">Private Limited</option>
+              <option value="LLP">LLP</option>
+              <option value="Partnership">Partnership</option>
+              <option value="Proprietorship">Proprietorship</option>
+            </select>
+
+            @if (typeField.invalid && (typeField.touched || companyForm.submitted)) {
+              <small class="error-message">
+                Please select a company type.
+              </small>
+            }
+          </div>
+
+          <!-- Registration Date -->
+          <div class="form-group">
+            <label for="registrationDate">Registration Date *</label>
+            <input
+              id="registrationDate"
+              name="registrationDate"
+              type="date"
+              [(ngModel)]="company.registrationDate"
+              #dateField="ngModel"
+              required
+              [class.invalid]="dateField.invalid && (dateField.touched || companyForm.submitted)"
+            />
+
+            @if (dateField.invalid && (dateField.touched || companyForm.submitted)) {
+              <small class="error-message">
+                Registration date is required.
+              </small>
+            }
+          </div>
+
+          <!-- Status -->
+          <div class="form-group">
+            <label for="status">Status *</label>
+            <select
+              id="status"
+              name="status"
+              [(ngModel)]="company.status"
+              #statusField="ngModel"
+              required
+              [class.invalid]="statusField.invalid && (statusField.touched || companyForm.submitted)"
+            >
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+
+            @if (statusField.invalid && (statusField.touched || companyForm.submitted)) {
+              <small class="error-message">
+                Please select a status.
+              </small>
+            }
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Tax Information -->
+      <section class="form-section">
+        <h2>Tax &amp; Registration Details</h2>
+        <p>Enter the company's tax identification information.</p>
+
+        <div class="form-grid">
+
+          <!-- GSTIN -->
+          <div class="form-group">
+            <label for="gstin">GSTIN</label>
+
+            <div class="gstin-input-group">
+              <input
+                id="gstin"
+                name="gstin"
+                type="text"
+                [(ngModel)]="company.gstin"
+                #gstinField="ngModel"
+                maxlength="15"
+                pattern="^[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][1-9A-Za-z]Z[0-9A-Za-z]$"
+                placeholder="Enter GSTIN"
+                style="text-transform: uppercase"
+                [class.invalid]="gstinField.invalid && (gstinField.touched || companyForm.submitted)"
+              />
+
+              <button
+                type="button"
+                (click)="verifyGstin()"
+                [disabled]="verifyingGstin || gstinField.invalid || !company.gstin?.trim()">
+                {{ verifyingGstin ? 'Verifying...' : 'Verify GSTIN' }}
+              </button>
+            </div>
+
+            @if (gstinField.invalid && (gstinField.touched || companyForm.submitted)) {
+              <small class="error-message">
+                Enter a valid 15-character GSTIN.
+              </small>
+            }
+          </div>
+
+          <!-- PAN -->
+          <div class="form-group">
+            <label for="pan">PAN</label>
+            <input
+              id="pan"
+              name="pan"
+              type="text"
+              [(ngModel)]="company.pan"
+              #panField="ngModel"
+              maxlength="10"
+              pattern="^[A-Za-z]{5}[0-9]{4}[A-Za-z]$"
+              placeholder="Enter PAN"
+              style="text-transform: uppercase"
+              [class.invalid]="panField.invalid && (panField.touched || companyForm.submitted)"
+            />
+
+            @if (panField.invalid && (panField.touched || companyForm.submitted)) {
+              <small class="error-message">
+                Enter a valid PAN, for example ABCDE1234F.
+              </small>
+            }
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Contact Information -->
+      <section class="form-section">
+        <h2>Contact Information</h2>
+        <p>Provide the company's contact details.</p>
+
+        <div class="form-grid">
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              [(ngModel)]="company.email"
+              #emailField="ngModel"
+              email
+              placeholder="company@example.com"
+              [class.invalid]="emailField.invalid && (emailField.touched || companyForm.submitted)"
+            />
+
+            @if (emailField.invalid && (emailField.touched || companyForm.submitted)) {
+              <small class="error-message">
+                Please enter a valid email address.
+              </small>
+            }
+          </div>
+
+          <!-- Phone -->
+<div class="form-group">
+  <label for="phone">
+    Phone Number <span class="required-star">*</span>
+  </label>
+
+  <input
+    id="phone"
+    type="tel"
+    name="phone"
+    [(ngModel)]="company.phone"
+    #phone="ngModel"
+    required
+    pattern="[6-9][0-9]{9}"
+    maxlength="10"
+    inputmode="numeric"
+    autocomplete="tel"
+    placeholder="Enter 10-digit phone number"
+    [class.invalid]="phone.invalid && (phone.touched || companyForm.submitted)"
+    [attr.aria-invalid]="phone.invalid && (phone.touched || companyForm.submitted)"
+    aria-describedby="phone-error"
+  />
+
+  @if (phone.invalid && (phone.touched || companyForm.submitted)) {
+    <small id="phone-error" class="error-message">
+      @if (phone.errors?.['required']) {
+        Phone number is required.
+      } @else if (phone.errors?.['pattern']) {
+        Enter a valid 10-digit phone number.
+      }
+    </small>
+  }
+</div>
+
+          <!-- Website -->
+          <div class="form-group">
+            <label for="website">Website</label>
+            <input
+              id="website"
+              name="website"
+              type="url"
+              [(ngModel)]="company.website"
+              #websiteField="ngModel"
+              placeholder="https://example.com"
+              [class.invalid]="websiteField.invalid && (websiteField.touched || companyForm.submitted)"
+            />
+
+            @if (websiteField.invalid && (websiteField.touched || companyForm.submitted)) {
+              <small class="error-message">
+                Enter a valid website URL, including https://.
+              </small>
+            }
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Address Information -->
+      <section class="form-section">
+        <h2>Registered Address</h2>
+        <p>Enter the company's registered business address.</p>
+
+        <div class="form-grid">
+
+          <!-- Street Address -->
+          <div class="form-group full-width">
+            <label for="address">Street Address</label>
+            <textarea
+              id="address"
+              name="address"
+              [(ngModel)]="company.address"
+              rows="3"
+              placeholder="Enter complete address">
+            </textarea>
+          </div>
+
+          <!-- City -->
+          <div class="form-group">
+            <label for="city">City *</label>
+            <select
+              id="city"
+              name="city"
+              [(ngModel)]="selectedCityName"
+              (ngModelChange)="company.city = $event"
+              #cityField="ngModel"
+              required
+              [class.invalid]="cityField.invalid && (cityField.touched || companyForm.submitted)"
+            >
+              <option value="" disabled>
+                {{ loadingCities ? 'Loading cities...' : 'Select city' }}
+              </option>
+
+              @for (city of cities; track city.name) {
+                <option [value]="city.name">
+                  {{ city.name }}
+                </option>
+              }
+            </select>
+
+            @if (cityField.invalid && (cityField.touched || companyForm.submitted)) {
+              <small class="error-message">
+                Please select a city.
+              </small>
+            }
+          </div>
+
+          <!-- State -->
+          <div class="form-group">
+            <label for="state">State *</label>
+            <select
+              id="state"
+              name="state"
+              [(ngModel)]="selectedStateIso2"
+              (ngModelChange)="onStateChange($event)"
+              #stateField="ngModel"
+              required
+              [class.invalid]="stateField.invalid && (stateField.touched || companyForm.submitted)"
+            >
+              <option value="" disabled>
+                {{ loadingStates ? 'Loading states...' : 'Select state' }}
+              </option>
+
+              @for (state of states; track state.iso2) {
+                <option [value]="state.iso2">
+                  {{ state.name }}
+                </option>
+              }
+            </select>
+
+            @if (stateField.invalid && (stateField.touched || companyForm.submitted)) {
+              <small class="error-message">
+                Please select a state.
+              </small>
+            }
+          </div>
+
+          <!-- Country -->
+          <div class="form-group">
+            <label for="country">Country *</label>
+            <select
+              id="country"
+              name="country"
+              [(ngModel)]="selectedCountryIso2"
+              (ngModelChange)="onCountryChange($event)"
+              #countryField="ngModel"
+              required
+              [class.invalid]="countryField.invalid && (countryField.touched || companyForm.submitted)"
+            >
+              <option value="" disabled>
+                {{ loadingCountries ? 'Loading countries...' : 'Select country' }}
+              </option>
+
+              @for (country of countries; track country.iso2) {
+                <option [value]="country.iso2">
+                  {{ country.name }}
+                </option>
+              }
+            </select>
+
+            @if (countryField.invalid && (countryField.touched || companyForm.submitted)) {
+              <small class="error-message">
+                Please select a country.
+              </small>
+            }
+          </div>
+
+          <!-- PIN Code -->
+          <div class="form-group">
+            <label for="pincode">PIN Code</label>
+            <input
+              id="pincode"
+              name="pincode"
+              type="text"
+              [(ngModel)]="company.pincode"
+              placeholder="Enter PIN code"
+            />
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="goBack()">
+          Cancel
+        </button>
+
+        <button type="submit" class="save-btn">
+          Register Company
+        </button>
+      </div>
+
+    </form>
+  </main>
+</div>

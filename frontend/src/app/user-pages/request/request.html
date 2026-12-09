@@ -1,0 +1,240 @@
+
+<div class="user-dashboard-layout">
+
+<app-user-sidebar></app-user-sidebar>
+  <section class="request-page">
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">COMPANYHUB / USER PORTAL</span>
+        <h1>My Requests</h1>
+      </div>
+
+      <div class="profile">
+        <div class="avatar">{{ userName.charAt(0).toUpperCase() }}</div>
+        <span>{{ userName }}</span>
+        <button class="sign-out" type="button" (click)="signOut()">
+          Sign out
+        </button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <section class="intro">
+        <div>
+          <h2>Track your company requests</h2>
+          <p>
+            Monitor submissions and see the latest decisions from your
+            administrator.
+          </p>
+        </div>
+
+        <button
+          class="refresh-button"
+          type="button"
+          (click)="loadRequests()"
+          [disabled]="loading"
+        >
+          <span>{{ loading ? 'Refreshing...' : '↻ Refresh' }}</span>
+        </button>
+      </section>
+
+      <section class="summary-grid">
+        <article class="summary-card total-card">
+          <div class="summary-top">
+            <span>Total Requests</span>
+            <span class="summary-icon">▤</span>
+          </div>
+          <strong>{{ requests.length }}</strong>
+          <small>All submissions</small>
+        </article>
+
+        <article class="summary-card pending-card">
+          <div class="summary-top">
+            <span>Pending</span>
+            <span class="summary-icon">◷</span>
+          </div>
+          <strong>{{ pendingCount }}</strong>
+          <small>Awaiting review</small>
+        </article>
+
+        <article class="summary-card approved-card">
+          <div class="summary-top">
+            <span>Approved</span>
+            <span class="summary-icon">✓</span>
+          </div>
+          <strong>{{ approvedCount }}</strong>
+          <small>Successfully reviewed</small>
+        </article>
+
+        <article class="summary-card rejected-card">
+          <div class="summary-top">
+            <span>Rejected</span>
+            <span class="summary-icon">×</span>
+          </div>
+          <strong>{{ rejectedCount }}</strong>
+          <small>Not approved</small>
+        </article>
+      </section>
+
+      <section class="requests-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Request History</h2>
+            <p>Review the status of each company request.</p>
+          </div>
+          <span class="result-count">
+            {{ filteredRequests.length }} requests
+          </span>
+        </div>
+
+        <div class="filters">
+          <div class="search-box">
+            <span>⌕</span>
+            <input
+              type="text"
+              placeholder="Search company, request type or ID..."
+              [(ngModel)]="searchTerm"
+              aria-label="Search requests"
+            />
+          </div>
+
+          <div class="status-filters" aria-label="Filter by status">
+            <button
+              type="button"
+              [class.active]="selectedStatus === 'ALL'"
+              (click)="selectedStatus = 'ALL'"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              [class.active]="selectedStatus === 'PENDING'"
+              (click)="selectedStatus = 'PENDING'"
+            >
+              Pending
+            </button>
+            <button
+              type="button"
+              [class.active]="selectedStatus === 'APPROVED'"
+              (click)="selectedStatus = 'APPROVED'"
+            >
+              Approved
+            </button>
+            <button
+              type="button"
+              [class.active]="selectedStatus === 'REJECTED'"
+              (click)="selectedStatus = 'REJECTED'"
+            >
+              Rejected
+            </button>
+          </div>
+        </div>
+
+        @if (loading) {
+          <div class="state-message">
+            <div class="loader"></div>
+            <h3>Loading your requests</h3>
+            <p>Please wait while we retrieve your request history.</p>
+          </div>
+        } @else if (errorMessage) {
+          <div class="state-message error-state">
+            <div class="state-icon">!</div>
+            <h3>Unable to load requests</h3>
+            <p>{{ errorMessage }}</p>
+            <button class="primary-button" (click)="loadRequests()">
+              Try again
+            </button>
+          </div>
+        } @else if (filteredRequests.length === 0) {
+          <div class="state-message">
+            <div class="empty-icon">▤</div>
+            <h3>
+              {{ requests.length === 0 ? 'No requests yet' : 'No matching requests' }}
+            </h3>
+            <p>
+              {{
+                requests.length === 0
+                  ? 'Your submitted company requests will appear here.'
+                  : 'Try changing your search or status filter.'
+              }}
+            </p>
+          </div>
+        } @else {
+          <div class="request-list">
+            @for (request of filteredRequests; track request.id) {
+              <article class="request-card">
+                <div class="request-main">
+                  <div class="company-icon">
+                    {{ companyName(request).charAt(0).toUpperCase() }}
+                  </div>
+
+                  <div class="request-info">
+                    <div class="company-heading">
+                      <h3>{{ companyName(request) }}</h3>
+                      <span
+                        class="status-badge"
+                        [ngClass]="statusClass(request.status)"
+                      >
+                        <span class="status-dot"></span>
+                        {{ request.status }}
+                      </span>
+                    </div>
+
+
+                    <div class="request-meta">
+                      <span>
+                        Submitted:
+                        {{
+                          request.createdAt
+                            ? (request.createdAt | date: 'dd MMM yyyy')
+                            : 'Date unavailable'
+                        }}
+                      </span>
+
+                      @if (request.reviewedAt) {
+                        <span>
+                          Reviewed:
+                          {{ request.reviewedAt | date: 'dd MMM yyyy' }}
+                        </span>
+                      }
+                    </div>
+
+                    @if (request.remarks) {
+                      <div class="remarks">
+                        <strong>Admin remarks</strong>
+                        <p>{{ request.remarks }}</p>
+                      </div>
+                    } @else if (request.status === 'PENDING') {
+                      <p class="pending-note">
+                        Your request is waiting for administrator review.
+                      </p>
+                    }
+                  </div>
+                </div>
+
+                <div class="request-footer">
+                  <span>Request ID: #{{ request.id }}</span>
+                  <span
+                    class="footer-status"
+                    [ngClass]="statusClass(request.status)"
+                  >
+                    {{ request.status === 'APPROVED'
+                      ? 'Review completed'
+                      : request.status === 'REJECTED'
+                        ? 'Request declined'
+                        : 'Under review' }}
+                  </span>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+
+      <footer class="page-footer">
+        <span>CompanyHub</span>
+        <span>Company management made simpler.</span>
+      </footer>
+    </main>
+  </section>
+</div>

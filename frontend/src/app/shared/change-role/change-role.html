@@ -1,0 +1,133 @@
+<div class="modal-overlay" (click)="cancel()">
+  <div
+    class="role-modal"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <div class="header-icon">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+          <path d="m19.4 15 .1.1a2 2 0 0 1-2.8 2.8l-.1-.1a2 2 0 0 0-3.4 1.4v.2a2 2 0 0 1-4 0v-.2a2 2 0 0 0-3.4-1.4l-.1.1a2 2 0 0 1-2.8-2.8l.1-.1A2 2 0 0 0 1.6 12H1.5a2 2 0 0 1 0-4h.2a2 2 0 0 0 1.4-3.4L3 4.5a2 2 0 0 1 2.8-2.8l.1.1a2 2 0 0 0 3.4-1.4v-.2a2 2 0 0 1 4 0v.2a2 2 0 0 0 3.4 1.4l.1-.1a2 2 0 0 1 2.8 2.8l-.1.1a2 2 0 0 0 1.4 3.4h.2a2 2 0 0 1 0 4h-.2a2 2 0 0 0-1.4 3Z"
+            transform="translate(2 2) scale(.83)"
+          />
+        </svg>
+      </div>
+
+      <div class="header-text">
+        <h2>Change User Role</h2>
+        <p>Manage the user's access permissions</p>
+      </div>
+
+      <button
+        type="button"
+        class="close-btn"
+        aria-label="Close modal"
+        (click)="cancel()"
+      >
+        &times;
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <label class="section-label">SELECTED USER</label>
+
+      <div class="user-info">
+        <div class="user-avatar">
+          {{ user.name.charAt(0).toUpperCase() }}
+        </div>
+
+        <div class="user-details">
+          <h3>{{ user.name }}</h3>
+          <p>{{ user.email }}</p>
+        </div>
+      </div>
+
+      <div class="current-role">
+        <span>Current role</span>
+        <span class="role-badge">
+          {{ user.roles?.[0] || 'USER' }}
+        </span>
+      </div>
+
+      <label class="section-label">SELECT NEW ROLE</label>
+
+      <div class="role-options">
+        <button
+          type="button"
+          class="role-option"
+          [class.selected]="selectedRole === 'USER'"
+          (click)="selectedRole = 'USER'"
+        >
+          <div class="role-icon user-icon">U</div>
+
+          <div class="role-description">
+            <h4>User</h4>
+            <p>Access assigned companies and user features.</p>
+          </div>
+
+          <span class="radio-circle">
+            @if (selectedRole === 'USER') {
+              <span class="radio-inner"></span>
+            }
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="role-option"
+          [class.selected]="selectedRole === 'ADMIN'"
+          (click)="selectedRole = 'ADMIN'"
+        >
+          <div class="role-icon admin-icon">A</div>
+
+          <div class="role-description">
+            <h4>Administrator</h4>
+            <p>Manage users, roles, and company records.</p>
+          </div>
+
+          <span class="radio-circle">
+            @if (selectedRole === 'ADMIN') {
+              <span class="radio-inner"></span>
+            }
+          </span>
+        </button>
+      </div>
+
+      @if (selectedRole === 'ADMIN' && user.roles?.[0] !== 'ADMIN') {
+        <div class="role-warning">
+          <strong>Note:</strong>
+          This user will receive administrative permissions after the change
+          is saved.
+        </div>
+      }
+    </div>
+
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="cancel-btn"
+        (click)="cancel()"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="save-btn"
+        [disabled]="selectedRole === (user.roles?.[0] || 'USER')"
+        (click)="saveRole()"
+      >
+        Save Changes
+      </button>
+    </div>
+  </div>
+</div>

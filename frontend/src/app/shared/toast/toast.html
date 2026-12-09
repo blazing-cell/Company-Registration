@@ -1,0 +1,39 @@
+@if (toast(); as notification) {
+  <div
+    class="toast"
+    [class.toast-success]="notification.type === 'success'"
+    [class.toast-error]="notification.type === 'error'"
+    [class.toast-info]="notification.type === 'info'"
+    role="status"
+    aria-live="polite"
+  >
+    <span class="toast-icon" aria-hidden="true">
+      @if (notification.type === 'success') {
+        ✓
+      } @else if (notification.type === 'error') {
+        !
+      } @else {
+        i
+      }
+    </span>
+
+    <span class="toast-message">
+      {{ notification.message }}
+
+      @if (notification.username) {
+        <u class="toast-username">{{ notification.username }}</u>
+      }
+
+      {{ notification.suffix }}
+    </span>
+
+    <button
+      type="button"
+      class="toast-close"
+      aria-label="Close notification"
+      (click)="dismiss()"
+    >
+      ×
+    </button>
+  </div>
+}

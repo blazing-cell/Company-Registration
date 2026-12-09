@@ -1,0 +1,137 @@
+<div class="edit-layout">
+  <app-sidebar />
+
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <button type="button" class="back-btn" (click)="goBack()">
+          ← Back to Companies
+        </button>
+        <h1>Edit Company</h1>
+        <p>Update the company registration information.</p>
+      </div>
+    </div>
+
+    <form class="company-form" (ngSubmit)="updateCompany()">
+      <div class="form-section">
+        <h2>Company Information</h2>
+        <p>Basic details about the registered company.</p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="name">Company Name *</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              [(ngModel)]="company.name"
+              required
+              maxlength="150"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="legalName">Legal Name</label>
+            <input
+              id="legalName"
+              name="legalName"
+              type="text"
+              [(ngModel)]="company.legalName"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="gstin">GSTIN</label>
+            <input
+              id="gstin"
+              name="gstin"
+              type="text"
+              [(ngModel)]="company.gstin"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="pan">PAN</label>
+            <input
+              id="pan"
+              name="pan"
+              type="text"
+              [(ngModel)]="company.pan"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              [(ngModel)]="company.email"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone</label>
+            <input
+              id="phone"
+              name="phone"
+              type="text"
+              [(ngModel)]="company.phone"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="type">Company Type</label>
+            <input
+              id="type"
+              name="type"
+              type="text"
+              [(ngModel)]="company.type"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="registrationDate">Registration Date</label>
+            <input
+              id="registrationDate"
+              name="registrationDate"
+              type="date"
+              [(ngModel)]="company.registrationDate"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="state">State</label>
+            <input
+              id="state"
+              name="state"
+              type="text"
+              [(ngModel)]="company.state"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="status">Status</label>
+            <select
+              id="status"
+              name="status"
+              [(ngModel)]="company.status"
+            >
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="cancel-btn" (click)="goBack()">
+          Cancel
+        </button>
+        <button type="submit" class="save-btn">
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </main>
+</div>

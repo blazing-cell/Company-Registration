@@ -1,0 +1,190 @@
+
+<div class="users-layout">
+  <app-sidebar />
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <p class="breadcrumb">Main Menu / Users</p>
+        <h1>👤 User Management</h1>
+      </div>
+
+      <a routerLink="/login" class="logout-button">Sign out</a>
+    </header>
+
+    <section class="page-intro">
+      <div>
+        <h2>All Users</h2>
+        <p>Manage users and their assigned companies.</p>
+      </div>
+
+      <button type="button" class="primary-button" (click)="addUser()">
+        + Add User
+      </button>
+    </section>
+
+    <section class="users-panel">
+      <div class="users-panel-heading">
+        <div>
+          <h2>Registered Users</h2>
+          <p>Manage user accounts and access.</p>
+        </div>
+
+        <span class="user-count">{{ totalElements }} users</span>
+      </div>
+
+      @if (loading) {
+        <div class="loading-state">Loading users...</div>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+          <thead>
+  <tr>
+    <th>USER</th>
+    <th>EMAIL</th>
+    <th>ROLE</th>
+    <th>ACCOUNT STATUS</th>
+    <th>ACTIONS</th>
+  </tr>
+</thead>
+
+            <tbody>
+              @for (user of users; track user.id) {
+                <tr>
+                  <td>
+                    <div class="user-cell">
+                      <div class="user-avatar">
+                        {{ user.name.charAt(0).toUpperCase() }}
+                      </div>
+
+                      <div class="user-info">
+                        <strong>{{ user.name }}</strong>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td>{{ user.email }}</td>
+
+                  <td>
+                    @for (role of user.roles; track role) {
+                      <span class="role-badge">{{ role }}</span>
+                    }
+                  </td>
+
+<!-- Account Status -->
+<td>
+  <span
+    class="status-badge"
+    [class.status-enabled]="user.enabled"
+    [class.status-disabled]="!user.enabled"
+  >
+    {{ user.enabled ? 'Enabled' : 'Disabled' }}
+  </span>
+</td>
+
+<!-- Actions -->
+<td class="user-actions">
+  <button
+    type="button"
+    class="status-action"
+    [class.action-disable]="user.enabled"
+    [class.action-enable]="!user.enabled"
+    (click)="updateStatus(user)"
+    [disabled]="loading"
+  >
+    {{ user.enabled ? 'Disable account' : 'Enable account' }}
+  </button>
+
+  <button
+    type="button"
+    class="change-role-btn"
+    (click)="updateRole(user)"
+    [disabled]="loading"
+  >
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z" />
+    </svg>
+    Change Role
+  </button>
+</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4" class="empty-state">
+                    No users found.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <div class="pagination-info">
+            Showing {{ startRecord }}–{{ endRecord }}
+            of {{ totalElements }} users
+          </div>
+
+          <div class="pagination-controls">
+            <label for="pageSize">Rows:</label>
+
+            <select
+              id="pageSize"
+              [value]="pageSize"
+              (change)="changePageSize(+$any($event.target).value)"
+            >
+              @for (size of [5, 10, 15, 20, 25, 50, 100]; track size) {
+                <option [value]="size">{{ size }}</option>
+              }
+            </select>
+
+            <button
+              type="button"
+              (click)="changePage(currentPage - 1)"
+              [disabled]="currentPage === 0 || loading"
+            >
+              Previous
+            </button>
+
+            <span class="page-number">
+              Page {{ totalPages === 0 ? 0 : currentPage + 1 }}
+              of {{ totalPages }}
+            </span>
+
+            <button
+              type="button"
+              (click)="changePage(currentPage + 1)"
+              [disabled]="currentPage >= totalPages - 1 || loading"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+  </main>
+@if (showConfirm) {
+  <app-confirm-dialog
+    [message]="'Are you sure you want to disable ' + (user?.name ?? 'this user') + '?'"
+    (cancelled)="cancleDelete()"
+    (confirmed)="confirmDelete()">
+  </app-confirm-dialog>
+}
+@if(showupdateRole && selectedUser){
+<app-change-role
+  [user]="selectedUser"
+  (cancelled)="closeRole()"
+  (roleChanged)="changeRole($event.user, $event.role)"
+></app-change-role>
+}
+</div>

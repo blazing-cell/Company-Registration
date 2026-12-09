@@ -1,0 +1,82 @@
+
+<div class="add-user-layout">
+
+  <app-sidebar></app-sidebar>
+
+  <main class="add-user-page">
+    <div class="page-header">
+
+      <div>
+        <h2>Add User</h2>
+        <p>Create a user account and send a password setup invitation.</p>
+      </div>
+
+  <button
+    type="button"
+    class="btn-back"
+    (click)="cancel()"
+    [disabled]="submitting"
+  >
+    ← Back to Users
+  </button>
+    </div>
+
+    <div class="form-card">
+      <form #userForm="ngForm" (ngSubmit)="createUser()">
+
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input
+            id="name"
+            type="text"
+            name="name"
+            [(ngModel)]="name"
+            placeholder="Enter full name"
+            maxlength="100"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input
+            id="email"
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="Enter email address"
+            maxlength="150"
+            email
+            required
+          />
+        </div>
+
+        <div class="invitation-info">
+          The user will receive an email containing a link to set
+          their password. The invitation expires after 30 minutes.
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="btn-cancel"
+            (click)="cancel()"
+            [disabled]="submitting"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="btn-submit"
+            [disabled]="userForm.invalid || submitting"
+          >
+            {{ submitting ? 'Creating...' : 'Create User' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </main>
+
+</div>
