@@ -1,0 +1,146 @@
+
+<div class="dashboard-layout">
+
+  <!-- Reusable Sidebar -->
+  <app-sidebar />
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div>
+        <p class="breadcrumb">Main Menu / Dashboard</p>
+        <h1>Dashboard</h1>
+      </div>
+
+      <a routerLink="/login" class="logout-button">
+        Sign out
+      </a>
+    </header>
+
+    <!-- Welcome Section -->
+    <section class="welcome-section">
+      <div>
+        <h2>Welcome back, {{ userName }}!</h2>
+        <p>Here is an overview of your company registrations.</p>
+      </div>
+
+      <span class="welcome-icon">▦</span>
+    </section>
+
+    <!-- Loading State -->
+    @if (loading) {
+      <p role="status">Loading dashboard statistics...</p>
+    }
+
+    <!-- Error State -->
+    @if (errorMessage) {
+      <div role="alert" class="error-message">
+        {{ errorMessage }}
+
+        <button type="button" (click)="loadDashboard()">
+          Retry
+        </button>
+      </div>
+    }
+
+    <!-- Statistics -->
+    <section class="stats-grid">
+
+      <article class="stat-card">
+        <div class="stat-icon total-icon">▤</div>
+        <p>Total Companies</p>
+        <h3>{{ summary.totalCompanies }}</h3>
+        <span class="stat-note">All registered companies</span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon approved-icon">✓</div>
+        <p>Active Companies</p>
+        <h3>{{ summary.activeCompanies }}</h3>
+        <span class="stat-note">Companies with ACTIVE status</span>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon rejected-icon">×</div>
+        <p>Inactive Companies</p>
+        <h3>{{ summary.inactiveCompanies }}</h3>
+        <span class="stat-note">Companies with INACTIVE status</span>
+      </article>
+
+    </section>
+
+    <!-- Recent Registrations -->
+    <section class="table-section">
+
+      <div class="table-header">
+        <div>
+          <h2>Recent Registrations</h2>
+          <p>Monitor your latest company registrations.</p>
+        </div>
+
+        <button
+          type="button"
+          class="view-all-button"
+          routerLink="/companies"
+        >
+          View all
+        </button>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>COMPANY NAME</th>
+              <th>COMPANY TYPE</th>
+              <th>CREATED AT</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @if (loading) {
+              <tr>
+                <td colspan="4" class="empty-state">
+                  Loading registrations...
+                </td>
+              </tr>
+            } @else if (recentCompanies.length === 0) {
+              <tr>
+                <td colspan="4" class="empty-state">
+                  <div class="empty-icon">▤</div>
+                  <strong>No registrations yet</strong>
+                  <p>Company registrations will appear here.</p>
+                </td>
+              </tr>
+            } @else {
+              @for (company of recentCompanies; track company.id) {
+                <tr>
+                  <td>{{ company.name }}</td>
+                  <td>{{ company.type }}</td>
+                  <td>
+                    {{
+                      company.createdAt
+                        ? (company.createdAt | date:'mediumDate')
+                        : '—'
+                    }}
+                  </td>
+                  <td>{{ company.status }}</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+      CompanyHub &copy; 2026. Company Registration &amp; Management System.
+    </footer>
+
+  </main>
+</div>

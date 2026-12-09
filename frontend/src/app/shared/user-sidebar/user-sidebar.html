@@ -1,0 +1,57 @@
+
+<aside class="user-sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">C</div>
+    <span>CompanyHub</span>
+  </div>
+
+  <div class="sidebar-section">
+    <p class="section-label">WORKSPACE</p>
+
+    <nav class="sidebar-nav">
+      <a
+        routerLink="/user-dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-item">
+        <span class="nav-icon">▦</span>
+        <span>Dashboard</span>
+      </a>
+
+      <a
+        routerLink="/user/my-companies"
+        routerLinkActive="active"
+        class="nav-item">
+        <span class="nav-icon">▤</span>
+        <span>My Companies</span>
+      </a>
+
+      <a
+        routerLink="/user/my-requests"
+        routerLinkActive="active"
+        class="nav-item">
+        <span class="nav-icon">◷</span>
+        <span>My Requests</span>
+      </a>
+
+     
+    </nav>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="sidebar-divider"></div>
+
+    <button
+      type="button"
+      class="nav-item logout-button"
+      (click)="logout()">
+      <span class="nav-icon">↪</span>
+      <span>Logout</span>
+    </button>
+
+    <div class="sidebar-footer">
+      <span class="footer-dot"></span>
+      CompanyHub Portal
+    </div>
+  </div>
+</aside>

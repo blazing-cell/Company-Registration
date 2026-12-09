@@ -1,0 +1,37 @@
+
+<div class="dialog-overlay" (click)="cancelled.emit()">
+
+  <div
+    class="confirm-dialog"
+    role="alertdialog"
+    aria-modal="true"
+    [attr.aria-label]="title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="dialog-icon">
+      <span>!</span>
+    </div>
+
+    <h2>{{ title }}</h2>
+
+    <p>{{ message }}</p>
+
+    <div class="dialog-actions">
+      <button
+        type="button"
+        class="btn-cancel"
+        (click)="cancelled.emit()"
+      >
+        {{ cancelText }}
+      </button>
+
+      <button
+        type="button"
+        class="btn-confirm"
+        (click)="confirmed.emit()"
+      >
+        {{ confirmText }}
+      </button>
+    </div>
+  </div>
+</div>

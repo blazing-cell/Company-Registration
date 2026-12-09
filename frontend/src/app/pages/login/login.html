@@ -1,0 +1,86 @@
+
+<div class="login-page">
+  <section class="login-brand">
+    <div class="brand-content">
+      <div class="brand-logo">C</div>
+      <h1>CompanyHub</h1>
+      <p class="brand-subtitle">
+        Company Registration &amp; Management System
+      </p>
+
+      <div class="brand-message">
+        <h2>Manage your business with confidence.</h2>
+        <p>
+          A centralized platform to manage company registrations,
+          monitor records, and simplify administrative operations.
+        </p>
+      </div>
+
+      <p class="brand-footer">Secure. Reliable. Efficient.</p>
+    </div>
+  </section>
+
+  <section class="login-content">
+    <div class="login-card">
+      <div class="mobile-brand">
+        <div class="brand-logo">C</div>
+        <span>CompanyHub</span>
+      </div>
+
+      <p class="eyebrow">WELCOME BACK</p>
+      <h2>Sign in to your account</h2>
+      <p class="description">
+        Enter your credentials to access your dashboard.
+      </p>
+
+      <form (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            [(ngModel)]="email"
+            placeholder="you@company.com"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            [(ngModel)]="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="login-button"
+          [disabled]="isLoading"
+        >
+          {{ isLoading ? 'Signing in...' : 'Sign in' }}
+
+          @if (!isLoading) {
+            <span aria-hidden="true">→</span>
+          }
+        </button>
+      </form>
+
+      <p class="register-prompt">
+        Don't have an account?
+        <a routerLink="/register">Create an account</a>
+      </p>
+
+      <p class="security-note">
+        Your account is protected by secure authentication.
+      </p>
+    </div>
+  </section>
+</div>

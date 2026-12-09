@@ -1,0 +1,66 @@
+<aside class="sidebar">
+
+  <!-- Brand -->
+  <div class="brand">
+    <div class="brand-logo">C</div>
+    <span>CompanyHub</span>
+  </div>
+
+  <!-- Navigation -->
+  <div class="sidebar-section">
+    <p class="sidebar-heading">MAIN MENU</p>
+
+    <a
+      routerLink="/dashboard"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="nav-item"
+    >
+      <span class="nav-icon">▦</span>
+      <span>Dashboard</span>
+    </a>
+
+  
+    <a
+      routerLink="/companies"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="nav-item"
+    >
+      <span class="nav-icon">▤</span>
+      <span>Companies</span>
+    </a>
+
+
+      <a
+      routerLink="/users"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="nav-item"
+    >
+      <span class="nav-icon">👤</span>
+      <span>Users</span>
+    </a>
+    <a
+      routerLink="/company-requests"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="nav-item"
+    >
+      <span class="nav-icon">📝</span>
+      <span>Requests</span>
+    </a>
+
+  </div>
+
+  <!-- Administrator -->
+  <div class="sidebar-bottom">
+    <div class="admin-avatar">A</div>
+
+    <div class="admin-info">
+      <strong>Administrator</strong>
+      <span>Administrator</span>
+    </div>
+  </div>
+
+</aside>

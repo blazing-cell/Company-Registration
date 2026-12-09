@@ -1,0 +1,216 @@
+
+<div class="user-dashboard-layout">
+  <app-user-sidebar />
+  
+  <div class="user-dashboard">
+    <header class="topbar">
+      <h2 class="topbar-title">My Companies</h2>
+
+      <div class="user-actions">
+        <span class="user-avatar">
+          {{ userName.charAt(0).toUpperCase() }}
+        </span>
+
+        <span class="user-name">{{ userName }}</span>
+
+        <button
+          type="button"
+          class="logout-button"
+          (click)="logout()">
+          Sign out
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">USER PORTAL</p>
+          <h1>My Companies</h1>
+          <p class="page-description">
+            View and manage the companies assigned to your account.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="primary-button"
+          (click)="startRegistration()">
+          <span>+</span> Register Company
+        </button>
+      </section>
+
+      <section class="companies-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Company Records</h2>
+            <p>
+              {{ filteredCompanies.length }}
+              {{ filteredCompanies.length === 1 ? 'company' : 'companies' }}
+              found
+            </p>
+          </div>
+        </div>
+
+        <div class="table-toolbar">
+          <div class="search-box">
+            <span class="search-icon">&#9906;</span>
+
+            <input
+              type="search"
+              placeholder="Search company name or GSTIN..."
+              [value]="searchTerm"
+              (input)="onSearchChange($any($event.target).value)"
+              aria-label="Search companies" />
+          </div>
+
+          <div class="filter-box">
+            <label for="statusFilter">Status:</label>
+
+            <select
+              id="statusFilter"
+              [value]="selectedStatus"
+              (change)="onStatusChange($any($event.target).value)">
+              <option value="ALL">All Statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+          </div>
+        </div>
+
+        @if (isLoading) {
+          <div class="table-message">
+            <span class="loading-spinner"></span>
+            <p>Loading your companies...</p>
+          </div>
+        } @else if (errorMessage) {
+          <div class="table-message error-message">
+            <p>{{ errorMessage }}</p>
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="loadCompanies()">
+              Try Again
+            </button>
+          </div>
+        } @else if (filteredCompanies.length === 0) {
+          <div class="table-message empty-state">
+            <div class="empty-icon">&#9638;</div>
+
+            @if (companies.length === 0) {
+              <h3>No companies assigned yet</h3>
+              <p>
+                Your assigned company records will appear here.
+              </p>
+            } @else {
+              <h3>No matching companies</h3>
+              <p>
+                Try changing your search term or status filter.
+              </p>
+            }
+          </div>
+        } @else {
+          <div class="table-wrapper">
+            <table class="companies-table">
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>GSTIN</th>
+                  <th>Company Type</th>
+                  <th>Registration Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (company of filteredCompanies; track company.id) {
+                  <tr>
+                    <td>
+                      <div class="company-name-cell">
+                        <div class="company-icon">&#9638;</div>
+                        <span>{{ company.name }}</span>
+                      </div>
+                    </td>
+
+                    <td class="gstin-cell">
+                      {{ company.gstin || '—' }}
+                    </td>
+
+                    <td>{{ company.type || '—' }}</td>
+
+                    <td>{{ company.registrationDate || '—' }}</td>
+
+                    <td>
+                      <span
+                        class="company-status"
+                        [class.status-active]="company.status === 'ACTIVE'"
+                        [class.status-inactive]="company.status === 'INACTIVE'">
+                        <span class="status-dot"></span>
+                        {{ company.status }}
+                      </span>
+                    </td>
+
+<td>
+  <div class="actions">
+    <button
+      type="button"
+      title="View company"
+      aria-label="View company"
+      (click)="viewCompany(company)">
+      👁︎
+    </button>
+
+    <button
+      type="button"
+      title="Edit company"
+      aria-label="Edit company"
+      (click)="editCompany(company)">
+      ✎
+    </button>
+
+    <button
+      type="button"
+      title="Delete company"
+      aria-label="Delete company"
+      class="delete-action"
+      (click)="deleteCompany(company)">
+      🗑️
+    </button>
+  </div>
+</td>
+</tr>
+}
+</tbody>
+</table>
+</div>
+}
+
+
+        @if (!isLoading && !errorMessage && companies.length > 0) {
+          <div class="table-footer">
+            <span>
+              Showing {{ filteredCompanies.length }} of
+              {{ companies.length }} companies
+            </span>
+          </div>
+        }
+      </section>
+
+      <footer class="page-footer">
+        CompanyHub &copy; 2026. Company Registration &amp; Management System.
+      </footer>
+    </main>
+  </div>
+ @if(showConfirm)
+ {
+  <app-confirm-dialog 
+  [message]="'Are you sure you wanna request a deletion?'" 
+   (cancelled)="cancelDelete()" 
+   (confirmed)="confirmDelete()"
+   ></app-confirm-dialog>
+ }
+ @if(showViewCompany && selectedCompany){
+   <app-company-detail (closed)="closeViewCompany()"[company]="selectedCompany"></app-company-detail>
+ }
+</div>

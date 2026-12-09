@@ -1,0 +1,374 @@
+<div class="companies-layout">
+
+  <!-- Reusable Sidebar -->
+  <app-sidebar />
+
+  <!-- Main Content -->
+  <main class="main-content">
+@if (selectedCompany) {
+  <app-company-detail
+    [company]="selectedCompany"
+    (closed)="selectedCompany = null"
+  />
+}
+    <!-- Topbar -->
+    <header class="topbar">
+      <div>
+        <p class="breadcrumb">Main Menu / Companies</p>
+        <h1>Companies</h1>
+      </div>
+
+      <a routerLink="/login" class="logout-button">Sign out</a>
+    </header>
+
+    <!-- Page Introduction -->
+    <section class="page-intro">
+      <div>
+        <h2>Company Management</h2>
+        <p>Manage, search and monitor your registered companies.</p>
+      </div>
+
+      <button
+        class="primary-button"
+        type="button"
+        (click)="addCompany()"
+      >
+        <span>＋</span> Add Company
+      </button>
+    </section>
+
+    <!-- Statistics -->
+    <section class="stats-grid">
+
+      <article class="stat-card">
+        <div class="stat-icon total-icon">▤</div>
+        <div>
+          <p>Total Companies</p>
+          <h3>{{ totalCompanies }}</h3>
+          <span>All registered companies</span>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon active-icon">✓</div>
+        <div>
+          <p>Active Companies</p>
+          <h3>{{ activeCompanies }}</h3>
+          <span>Currently active</span>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon inactive-icon">×</div>
+        <div>
+          <p>Inactive Companies</p>
+          <h3>{{ inactiveCompanies }}</h3>
+          <span>Currently inactive</span>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- Companies Table Panel -->
+    <section class="companies-panel">
+
+      <div class="panel-heading">
+        <div>
+          <h2>All Companies</h2>
+          <p>Search and filter company registrations.</p>
+        </div>
+
+        <span class="result-count">
+          {{ filteredCompanies.length }} records
+        </span>
+      </div>
+
+      <!-- Search and Filters -->
+      <div class="filters">
+
+        <div class="search-box">
+          <span>⌕</span>
+
+          <input
+            type="text"
+            placeholder="Search company name or GSTIN..."
+            aria-label="Search companies by name or GSTIN"
+            [value]="searchTerm"
+             (input)="onSearchInput($any($event.target).value)"
+          />
+        </div>
+
+        <select
+          aria-label="Filter by status"
+          [value]="selectedStatus"
+          (change)="selectedStatus = $any($event.target).value; updateFilters()"
+        >
+          <option value="">All Statuses</option>
+          <option value="ACTIVE">Active</option>
+          <option value="INACTIVE">Inactive</option>
+        </select>
+
+        <select
+          aria-label="Filter by company type"
+          [value]="selectedType"
+          (change)="selectedType = $any($event.target).value; updateFilters()"
+        >
+          <option value="">All Types</option>
+          <option value="Pvt Ltd">Pvt Ltd</option>
+          <option value="LLP">LLP</option>
+          <option value="Proprietorship">Proprietorship</option>
+          <option value="Partnership">Partnership</option>
+        </select>
+
+        <select
+          aria-label="Filter by state"
+          [value]="selectedState"
+          (change)="selectedState = $any($event.target).value; updateFilters()"
+        >
+          <option value="">All States</option>
+          <option value="Karnataka">Karnataka</option>
+          <option value="Maharashtra">Maharashtra</option>
+          <option value="Delhi">Delhi</option>
+          <option value="Tamil Nadu">Tamil Nadu</option>
+          <option value="Telangana">Telangana</option>
+          <option value="Gujarat">Gujarat</option>
+          <option value="West Bengal">West Bengal</option>
+          <option value="Rajasthan">Rajasthan</option>
+        </select>
+
+        <button
+          class="reset-button"
+          type="button"
+          (click)="resetFilters()"
+        >
+          Reset
+        </button>
+
+      </div>
+
+      <!-- Companies Table -->
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>COMPANY</th>
+              <th>GSTIN</th>
+              <th>TYPE</th>
+              <th>Assigned-User</th> 
+              <th>REGISTRATION DATE</th>
+              <th>STATUS</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (company of paginatedCompanies; track company.id) {
+              <tr>
+
+                <td>
+                  <div class="company-cell">
+                    <div class="company-avatar">
+                      {{ company.name.charAt(0) }}
+                    </div>
+
+                    <div class="company-info">
+                      <strong>{{ company.name }}</strong>
+                     
+                    </div>
+                  </div>
+                </td>
+
+                <td class="gstin-cell">{{ company.gstin }}</td>
+                <td>{{ company.type }}</td>
+             <td>
+  @if (company.owner) {
+    <span class="assigned-user">
+    
+      {{ company.owner.name }}
+    </span>
+  } @else {
+    <span class="unassigned-user">Unassigned</span>
+  }
+</td>
+                <td>{{ company.registrationDate }}</td>
+
+                <td>
+                  <span
+                    class="status"
+                    [class.status-active]="company.status === 'ACTIVE'"
+                    [class.status-inactive]="company.status === 'INACTIVE'"
+                  >
+                    <span class="status-dot"></span>
+                    {{ company.status }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="actions">
+                    <button
+                      type="button"
+                      title="View company"
+                      aria-label="View company"
+                      (click)="viewCompany(company)"
+                    >
+                     👁︎
+                    </button>
+
+                    <button
+                      type="button"
+                      title="Edit company"
+                      aria-label="Edit company"
+                      (click)="editCompany(company)"
+                    >
+                      ✎
+                    </button>
+
+                    <button
+                      type="button"
+                      title="Delete company"
+                      aria-label="Delete company"
+                      class="delete-action"
+                      (click)="deleteCompany(company)"
+                    >
+                      🗑️
+                    </button>
+                   
+<button
+  type="button"
+  title="Assign User"
+  aria-label="Assign User"
+  class="assign-user"
+  (click)="assignUser(company)"
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.7"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+    <circle cx="10" cy="7" r="4" />
+    <line x1="19" y1="8" x2="19" y2="14" />
+    <line x1="16" y1="11" x2="22" y2="11" />
+  </svg>
+</button>
+
+                  </div>
+                </td>
+
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty-state">
+                  <div class="empty-icon">▤</div>
+                  <strong>No companies found</strong>
+                  <p>Try changing your search or filters.</p>
+
+                  <button
+                    class="reset-button"
+                    type="button"
+                    (click)="resetFilters()"
+                  >
+                    Clear filters
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+
+<!-- Pagination -->
+<div class="pagination">
+  <p>
+    Showing
+    <strong>{{ startRecord }}–{{ endRecord }}</strong>
+    of
+    <strong>{{ filteredCompanies.length }}</strong>
+    companies
+  </p>
+
+  <div class="pagination-controls">
+
+    <label for="pageSize">Rows per page:</label>
+
+    <select
+      id="pageSize"
+      aria-label="Companies per page"
+      [value]="pageSize"
+      (change)="changePageSize(+$any($event.target).value)"
+    >
+      <option [value]="5">5</option>
+      <option [value]="10">10</option>
+      <option [value]="15">15</option>
+      <option [value]="20">20</option>
+      <option [value]="25">25</option>
+      <option [value]="50">50</option>
+      <option [value]="100">100</option>
+    </select>
+
+    <button
+      type="button"
+      [disabled]="currentPage === 1"
+      (click)="changePage(currentPage - 1)"
+    >
+      Previous
+    </button>
+
+    @for (page of [].constructor(totalPages); track $index) {
+      <button
+        type="button"
+        [class.current-page]="currentPage === $index + 1"
+        (click)="changePage($index + 1)"
+      >
+        {{ $index + 1 }}
+      </button>
+    }
+
+    <button
+      type="button"
+      [disabled]="currentPage === totalPages || totalPages === 0"
+      (click)="changePage(currentPage + 1)"
+    >
+      Next
+    </button>
+
+  </div>
+</div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+      CompanyHub &copy; 2026. Company Registration &amp; Management System.
+    </footer>
+
+  </main>
+@if (showConfirmDialog && companyToDelete; as company) {
+  <app-confirm-dialog
+    [title]="'Delete Company'"
+    [message]="'Are you sure you want to delete ' + company.name + '?'"
+    [confirmText]="'Delete'"
+    [cancelText]="'Cancel'"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()"
+  ></app-confirm-dialog>
+}
+@if(showAssignUser && companyToAssign;as company){
+  <app-assign-user
+  [company]="companyToAssign"
+  (cancelled)="cancelAssign()"
+   (assigned)="onUserAssigned()"
+  ></app-assign-user>
+}
+@if(showViewCompany && selectedCompany){
+  <app-company-detail [company]="selectedCompany"  (closed)="closeViewCompany()"></app-company-detail>
+}
+</div>

@@ -1,0 +1,128 @@
+
+<div class="register-page">
+
+  <!-- Left branding panel -->
+  <section class="register-brand">
+    <div class="brand-content">
+      <div class="brand-logo">C</div>
+
+      <h1>CompanyHub</h1>
+      <p class="brand-subtitle">Company Management Platform</p>
+
+      <div class="brand-message">
+        <h2>Build your business connections with confidence.</h2>
+        <p>
+          Manage company information in one place.
+          Create your account to get started with CompanyHub.
+        </p>
+      </div>
+
+      <p class="brand-footer">SIMPLE. SECURE. ORGANIZED.</p>
+    </div>
+  </section>
+
+  <!-- Right registration form -->
+  <section class="register-content">
+    <div class="register-card">
+
+      <!-- Branding for mobile screens -->
+      <div class="mobile-brand">
+        <div class="brand-logo">C</div>
+        <span>CompanyHub</span>
+      </div>
+
+      <p class="eyebrow">GET STARTED</p>
+      <h2>Create your account</h2>
+      <p class="description">
+        Enter your details below to create your CompanyHub account.
+      </p>
+
+      <form (ngSubmit)="onSubmit()">
+
+        <div class="form-group">
+          <label for="name">Full name</label>
+          <input
+            id="name"
+            type="text"
+            name="name"
+            [(ngModel)]="name"
+            placeholder="Enter your full name"
+            required
+            maxlength="100"
+            autocomplete="name"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <input
+            id="email"
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="Enter your email address"
+            required
+            maxlength="150"
+            autocomplete="email"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              id="password"
+              type="password"
+              name="password"
+              [(ngModel)]="password"
+              placeholder="Minimum 8 characters"
+              required
+              minlength="8"
+              autocomplete="new-password"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirm password</label>
+            <input
+              id="confirmPassword"
+              type="password"
+              name="confirmPassword"
+              [(ngModel)]="confirmPassword"
+              placeholder="Re-enter password"
+              required
+              minlength="8"
+              autocomplete="new-password"
+            />
+          </div>
+        </div>
+
+
+        <button
+          type="submit"
+          class="register-button"
+          [disabled]="isLoading"
+        >
+          <span>
+            {{ isLoading ? 'Creating account...' : 'Create account' }}
+          </span>
+          @if (!isLoading) {
+            <span aria-hidden="true">→</span>
+          }
+        </button>
+
+      </form>
+
+      <p class="login-prompt">
+        Already have an account?
+        <a routerLink="/login">Sign in</a>
+      </p>
+
+      <p class="security-note">
+        Your account details are handled by the CompanyHub backend.
+      </p>
+
+    </div>
+  </section>
+
+</div>

@@ -1,0 +1,217 @@
+
+<div class="requests-layout">
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h1>Company Requests</h1>
+        <p>Review and manage company registration requests.</p>
+      </div>
+
+      <button
+        type="button"
+        class="refresh-button"
+        (click)="loadRequests()"
+        [disabled]="loading">
+        ↻ Refresh
+      </button>
+    </header>
+
+    <section class="summary-card">
+      <div>
+        <span class="summary-label">Pending Requests</span>
+        <strong>{{ pendingCount }}</strong>
+      </div>
+      <span class="summary-icon">◷</span>
+    </section>
+
+    <section class="requests-panel">
+      <div class="panel-header">
+        <h2>Pending Approvals</h2>
+
+        <input
+          type="search"
+          [(ngModel)]="searchTerm"
+          placeholder="Search requests..."
+          aria-label="Search requests" />
+      </div>
+
+      <div *ngIf="loading" class="state-message">
+        Loading requests...
+      </div>
+
+      <div *ngIf="!loading && errorMessage" class="error-message">
+        {{ errorMessage }}
+        <button type="button" (click)="loadRequests()">Retry</button>
+      </div>
+
+      <div
+        *ngIf="!loading && !errorMessage && filteredRequests.length === 0"
+        class="state-message">
+        {{
+          searchTerm
+            ? 'No requests match your search.'
+            : 'There are no pending requests.'
+        }}
+      </div>
+
+      <div
+        class="table-wrapper"
+        *ngIf="!loading && !errorMessage && filteredRequests.length > 0">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Request ID</th>
+              <th>Company</th>
+              <th>Request Type</th>
+              <th>Requested By</th>
+              <th>Submitted On</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let request of filteredRequests">
+              <td>#{{ request.id }}</td>
+
+              <td class="company-name">
+                {{ getCompanyName(request) }}
+              </td>
+
+              <td>{{ formatType(request.requestType) }}</td>
+
+              <td>
+                <div>{{ request.requestedBy?.name || '—' }}</div>
+                <small>{{ request.requestedBy?.email || '' }}</small>
+              </td>
+
+              <td>
+                {{ request.createdAt
+                  ? (request.createdAt | date:'dd MMM yyyy, h:mm a')
+                  : '—' }}
+              </td>
+
+              <td>
+                <span class="status-badge">
+                  {{ request.status }}
+                </span>
+              </td>
+
+              <td>
+                <button
+                  type="button"
+                  class="view-button"
+                  (click)="viewRequest(request)"
+                  aria-label="View request details"
+                  title="View request details">
+                  
+                  View
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Request details dialog -->
+<div
+  class="modal-backdrop"
+  *ngIf="selectedRequest as request"
+  (click)="closeDetails()">
+
+  <section
+    class="request-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="request-modal-title"
+    (click)="$event.stopPropagation()">
+
+    <header class="modal-header">
+      <div>
+        <h2 id="request-modal-title">Request #{{ request.id }}</h2>
+        <p>{{ formatType(request.requestType) }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="close-button"
+        (click)="closeDetails()"
+        [disabled]="processing"
+        aria-label="Close dialog">
+        ✕
+      </button>
+    </header>
+
+    <div class="modal-body">
+      <div class="detail-heading">
+        <h3>{{ getCompanyName(request) }}</h3>
+        <span class="status-badge">{{ request.status }}</span>
+      </div>
+
+      <p class="requester">
+        Requested by:
+        <strong>{{ request.requestedBy?.name || 'Unknown user' }}</strong>
+        <span *ngIf="request.requestedBy?.email">
+          ({{ request.requestedBy?.email }})
+        </span>
+      </p>
+
+      <h3 class="section-title">Requested Details</h3>
+
+      <div class="details-grid">
+        <div
+          class="detail-item"
+          *ngFor="let field of (getRequestData(request) | keyvalue)">
+
+          <span>{{ formatFieldName(field.key) }}</span>
+          <strong>{{ formatValue(field.value) }}</strong>
+        </div>
+      </div>
+
+      <div *ngIf="request.remarks" class="previous-remarks">
+        <strong>Remarks</strong>
+        <p>{{ request.remarks }}</p>
+      </div>
+
+      <label for="reviewRemarks">Review remarks</label>
+      <textarea
+        id="reviewRemarks"
+        [(ngModel)]="remarks"
+        rows="3"
+        placeholder="Enter remarks. Required for rejection.">
+      </textarea>
+    </div>
+
+    <footer class="modal-footer">
+      <button
+        type="button"
+        class="cancel-button"
+        (click)="closeDetails()"
+        [disabled]="processing">
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="reject-button"
+        (click)="rejectSelected()"
+        [disabled]="processing">
+        {{ processing ? 'Processing...' : 'Reject' }}
+      </button>
+
+      <button
+        type="button"
+        class="approve-button"
+        (click)="approveSelected()"
+        [disabled]="processing">
+        {{ processing ? 'Processing...' : 'Approve' }}
+      </button>
+    </footer>
+  </section>
+</div>

@@ -1,0 +1,163 @@
+
+<div class="user-dashboard-layout">
+
+  <app-user-sidebar />
+
+  <div class="user-dashboard">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <h2 class="topbar-title">Dashboard</h2>
+
+      <div class="user-actions">
+        <span class="user-avatar">
+          {{ userName.charAt(0).toUpperCase() }}
+        </span>
+
+        <span class="user-name">{{ userName }}</span>
+
+        <button
+          type="button"
+          class="logout-button"
+          (click)="logout()">
+          Sign out
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- WELCOME SECTION -->
+      <section class="welcome-section">
+        <p class="eyebrow">USER PORTAL</p>
+
+        <h1>Welcome back, {{ userName }}!</h1>
+
+        <p>
+          Manage your company registrations and keep track of your applications.
+        </p>
+      </section>
+
+      <!-- OVERVIEW HEADING -->
+      <section class="section-heading">
+        <div>
+          <h2>Your Overview</h2>
+          <p>Track the status of your company applications.</p>
+        </div>
+
+        <button
+          type="button"
+          class="primary-button"
+          (click)="startRegistration()">
+          + Register a Company
+        </button>
+      </section>
+
+      <!-- STATISTICS -->
+      <section class="stats-grid">
+
+        <article class="stat-card">
+          <span class="stat-icon total">▤</span>
+          <p>Assigned Companies</p>
+          <h3>{{ totalCompanies }}</h3>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-icon approved">✓</span>
+          <p>Active Companies</p>
+          <h3>{{ activeCompanies }}</h3>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-icon rejected">×</span>
+          <p>Inactive Companies</p>
+          <h3>{{ inactiveCompanies }}</h3>
+        </article>
+
+      </section>
+
+      <!-- COMPANY APPLICATIONS -->
+      <section class="applications-section">
+
+        <div class="section-heading">
+          <div>
+            <h2>Your Company Applications</h2>
+            <p>Review your assigned companies and their status.</p>
+          </div>
+        </div>
+
+        @if (isLoading) {
+          <div class="empty-state">
+            <h3>Loading your companies...</h3>
+            <p>Please wait while we retrieve your assigned companies.</p>
+          </div>
+        } @else if (errorMessage) {
+          <div class="empty-state">
+            <h3>Unable to load companies</h3>
+            <p>{{ errorMessage }}</p>
+
+            <button
+              type="button"
+              class="primary-button"
+              (click)="loadCompanies()">
+              Try again
+            </button>
+          </div>
+        } @else if (companies.length === 0) {
+          <div class="empty-state">
+            <div class="empty-icon">▤</div>
+            <h3>No companies assigned yet</h3>
+            <p>
+              No companies have been assigned to your account.
+              Contact your administrator if you expected to see a company here.
+            </p>
+          </div>
+        } @else {
+          <div class="company-list">
+
+            @for (company of companies; track company.id) {
+              <article class="company-card">
+
+                <div class="company-card-header">
+                  <div>
+                    <h3>{{ company.name }}</h3>
+                    <p>{{ company.gstin || 'GSTIN not available' }}</p>
+                  </div>
+
+                  <span
+                    class="company-status"
+                    [class.status-active]="company.status === 'ACTIVE'"
+                    [class.status-inactive]="company.status === 'INACTIVE'">
+                    {{ company.status }}
+                  </span>
+                </div>
+
+                <div class="company-details">
+                  <div>
+                    <span>Company Type</span>
+                    <p>{{ company.type || 'Not specified' }}</p>
+                  </div>
+
+                  <div>
+                    <span>Registration Date</span>
+                    <p>{{ company.registrationDate || 'Not available' }}</p>
+                  </div>
+                </div>
+
+              </article>
+            }
+
+          </div>
+        }
+
+      </section>
+
+      <!-- FOOTER -->
+      <footer>
+        CompanyHub &copy; 2026. Company Registration &amp; Management System.
+      </footer>
+
+    </main>
+  </div>
+</div>

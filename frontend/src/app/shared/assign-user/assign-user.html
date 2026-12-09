@@ -1,0 +1,128 @@
+
+<div class="modal-backdrop" (click)="cancel()">
+  <div
+    class="assign-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="assign-title"
+    (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="modal-header">
+      <div>
+        <h2 id="assign-title">Assign User</h2>
+        <p class="header-description">
+          Assign a user to manage this company.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="close-btn"
+        aria-label="Close"
+        (click)="cancel()">
+        &times;
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body">
+
+      <!-- Company information -->
+      <section class="company-details">
+        <div class="section-heading">
+          <span class="section-icon">C</span>
+          <span class="section-header">Company Details</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label">Company Name</span>
+          <span class="detail-value">{{ company?.name || 'Not available' }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label">GSTIN</span>
+          <span class="detail-value">{{ company?.gstin || 'Not available' }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label">Current Owner</span>
+          <span class="detail-value">
+            {{ company?.owner?.name || 'Unassigned' }}
+          </span>
+        </div>
+      </section>
+
+      <!-- User selection -->
+      <section class="user-selection">
+        <div class="selection-heading">
+          <div>
+            <h3>Select User</h3>
+            <p>Choose the user you want to assign.</p>
+          </div>
+
+          <span class="user-count">{{ filteredUsers.length }} users</span>
+        </div>
+
+        <input
+          type="text"
+          class="user-search"
+          placeholder="Search by name or email..."
+          aria-label="Search users"
+          [(ngModel)]="searchTerm">
+
+        <div class="user-list">
+          @for (user of filteredUsers; track user.id) {
+            <button
+              type="button"
+              class="user-option"
+              [class.selected]="selectedUserId === user.id"
+              [attr.aria-pressed]="selectedUserId === user.id"
+              (click)="selectedUserId = user.id">
+
+              <span class="user-avatar">
+                {{ user.name.charAt(0).toUpperCase() }}
+              </span>
+
+              <span class="user-info">
+                <span class="user-name">{{ user.name }}</span>
+                <span class="user-email">{{ user.email }}</span>
+              </span>
+
+              <span class="selection-indicator">
+                @if (selectedUserId === user.id) {
+                  &#10003;
+                }
+              </span>
+            </button>
+          } @empty {
+            <div class="no-users">
+              <span class="empty-icon">?</span>
+              <p>No users found</p>
+              <span>Try searching with a different name or email.</span>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="cancel-btn"
+        (click)="cancel()">
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="assign-btn"
+        [disabled]="selectedUserId === null"
+        (click)="confirmAssignment()">
+        Assign User
+      </button>
+    </div>
+
+  </div>
+</div>

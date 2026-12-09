@@ -1,0 +1,256 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #172033;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.register-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  background: #ffffff;
+}
+
+.register-brand {
+  display: flex;
+  align-items: center;
+  padding: 48px 10%;
+  color: #ffffff;
+  background: linear-gradient(145deg, #142b55 0%, #234c87 65%, #3277ad 100%);
+}
+
+.brand-content {
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.brand-logo {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #234c87;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.brand-content h1 {
+  margin: 18px 0 6px;
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+
+.brand-subtitle {
+  color: #d2def0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.brand-message {
+  margin-top: 75px;
+  max-width: 430px;
+}
+
+.brand-message h2 {
+  margin: 0 0 18px;
+  font-size: clamp(30px, 3vw, 44px);
+  line-height: 1.2;
+  letter-spacing: -1.2px;
+}
+
+.brand-message p {
+  color: #d8e3f3;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.brand-footer {
+  margin-top: 80px;
+  color: #c7d7ed;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.register-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 8%;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 460px;
+}
+
+.mobile-brand {
+  display: none;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: #3268ad;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.register-card h2 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+.description {
+  margin: 12px 0 27px;
+  color: #778196;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  color: #27334a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-group input {
+  width: 100%;
+  min-width: 0;
+  min-height: 47px;
+  padding: 0 12px;
+  border: 1px solid #dce2eb;
+  border-radius: 8px;
+  outline: none;
+  background: #ffffff;
+  color: #172033;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input::placeholder {
+  color: #a0a9b8;
+}
+
+.form-group input:focus {
+  border-color: #3268ad;
+  box-shadow: 0 0 0 3px rgb(50 104 173 / 12%);
+}
+
+.register-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 49px;
+  margin-top: 5px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #24569a;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.register-button:hover {
+  background: #193f75;
+}
+
+.register-button span {
+  font-size: 20px;
+}
+
+.login-prompt {
+  margin-top: 24px;
+  color: #778196;
+  text-align: center;
+  font-size: 13px;
+}
+
+.login-prompt a {
+  color: #24569a;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.login-prompt a:hover {
+  text-decoration: underline;
+}
+
+.security-note {
+  margin-top: 30px;
+  color: #98a1af;
+  text-align: center;
+  font-size: 11px;
+}
+
+@media (max-width: 900px) {
+  .register-page {
+    grid-template-columns: 1fr;
+  }
+
+  .register-brand {
+    display: none;
+  }
+
+  .register-content {
+    padding: 36px 24px;
+  }
+
+  .mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+    font-size: 19px;
+    font-weight: 750;
+  }
+
+  .mobile-brand .brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #24569a;
+    color: #ffffff;
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .register-card h2 {
+    font-size: 27px;
+  }
+}

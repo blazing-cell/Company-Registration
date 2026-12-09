@@ -1,0 +1,169 @@
+
+<div class="modal-overlay" (click)="close()">
+  <div class="detail-modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h2>Company Details</h2>
+        <p>Complete company registration information</p>
+      </div>
+
+      <button type="button" class="close-btn" (click)="close()">×</button>
+    </div>
+
+    <div class="detail-content">
+   <div class="detail-section">
+        <h3>Owner details</h3>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span>Owner Name</span>
+            <strong>{{ company?.owner?.name }}</strong>
+          </div>
+<div class="detail-item">
+            <span>Owner email</span>
+            <strong>{{ company?.owner?.email }}</strong>
+          </div>
+        
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Basic Information</h3>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span>Company Name</span>
+            <strong>{{ company?.name || '—' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Legal Name</span>
+            <strong>{{ company?.legalName || '—' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Trade Name</span>
+            <strong>{{ company?.tradeName || '—' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Company Type</span>
+            <strong>{{ company?.type || '—' }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Registration & Tax Details</h3>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span>GSTIN</span>
+            <strong>{{ company?.gstin || '—' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>PAN</span>
+            <strong>{{ company?.pan || '—' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Registration Date</span>
+            <strong>{{ company?.registrationDate || '—' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Status</span>
+            <strong
+              [class.active]="company?.status === 'ACTIVE'"
+              [class.inactive]="company?.status === 'INACTIVE'">
+              {{ company?.status || '—' }}
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Contact Information</h3>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span>Email</span>
+            <strong>{{ company?.email || '—' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Phone</span>
+            <strong>{{ company?.phone || '—' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Website</span>
+            <strong>{{ company?.website || '—' }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Registered Address</h3>
+
+        <div class="detail-grid">
+          <div class="detail-item full-width">
+            <span>Address</span>
+            <strong>{{ company?.address || '—' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>City</span>
+            <strong>{{ company?.city || '—' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>State</span>
+            <strong>{{ company?.state || '—' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Country</span>
+            <strong>{{ company?.country || '—' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>PIN Code</span>
+            <strong>{{ company?.pincode || '—' }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Record Information</h3>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span>Company ID</span>
+            <strong>{{ company?.id ?? '—' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Created At</span>
+            <strong>{{ company?.createdAt || '—' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Last Updated</span>
+            <strong>{{ company?.updatedAt || '—' }}</strong>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="close-action" (click)="close()">
+        Close
+      </button>
+    </div>
+
+  </div>
+</div>
