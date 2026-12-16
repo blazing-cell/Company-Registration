@@ -99,4 +99,19 @@ public class CompanyController {
                 companyService.assignUser(companyId, userId)
         );
     }
+    @GetMapping("/{id}/history")
+    public ResponseEntity<?> getCompanyHistory(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        if (page < 0 || size < 1 || size > 50) {
+            throw new IllegalArgumentException(
+                    "Page must be non-negative and size must be between 1 and 50.");
+        }
+
+        return ResponseEntity.ok(
+                companyService.getCompanyHistory(id, page, size)
+        );
+    }
 }

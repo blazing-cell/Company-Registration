@@ -202,21 +202,104 @@ def delete_company(company_id: int):
             cursor.close()
         connection.close()
 
-def get_company_by_state(name: str):
-    name=name.strip()
+def get_company_by_state(state: str):
+    """Return non-deleted companies in a specific state."""
+
+    if not isinstance(state, str) or not state.strip():
+        raise ValueError("A valid state name is required.")
+
     sql = """
-                SELECT *FROM companies WHERE state=%s
-            """
+        SELECT
+            id, name, legal_name, gstin, state, status
+        FROM companies
+        WHERE is_deleted = 0
+          AND LOWER(TRIM(state)) = LOWER(TRIM(%s))
+        ORDER BY name
+        LIMIT 100
+    """
+
     connection = get_db_connection()
     cursor = None
-    try:
-                cursor = connection.cursor(dictionary=True)
-                cursor.execute(sql, (f"%{name}%",))
-                return cursor.fetchall()
-    finally:
-                if cursor is not None:
-                    cursor.close()
-                connection.close()
 
+    try:
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(sql, (state.strip(),))
+        return cursor.fetchall()
+    finally:
+        if cursor is not None:
+            cursor.close()
+        connection.close()
+
+def get_companies_by_state(
+    state: str | None = None,
+    status: str = "ACTIVE"
+):
+    """Return company counts by state, ordered from highest to lowest."""
+
+    status = status.strip().upper()
+
+    if status not in {"ACTIVE", "INACTIVE"}:
+        raise ValueError("Status must be ACTIVE or INACTIVE")
+
+    sql = """
+        SELECT
+            COALESCE(NULLIF(TRIM(state), ''), 'Unknown') AS state,
+            COUNT(*) AS company_count
+        FROM companies
+        WHERE is_deleted = 0
+          AND UPPER(status) = %s
+    """
+
+    params = [status]
+
+    if state and state.strip():
+        sql += " AND LOWER(TRIM(state)) = LOWER(TRIM(%s))"
+        params.append(state.strip())
+
+    sql += """
+        GROUP BY COALESCE(NULLIF(TRIM(state), ''), 'Unknown')
+        ORDER BY company_count DESC, state ASC
+    """
+
+    connection = get_db_connection()
+    cursor = None
+
+    try:
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(sql, tuple(params))
+        return cursor.fetchall()
+    finally:
+        if cursor is not None:
+            cursor.close()
+        connection.close()
+
+def get_all_users():
+    """Return all enabled users with non-sensitive fields."""
+
+    sql = """
+        SELECT
+            id,
+            name,
+            email
+        FROM users
+        WHERE enabled = TRUE
+        ORDER BY name
+    """
+
+    connection = get_db_connection()
+    cursor = None
+
+    try:
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(sql)
+        return cursor.fetchall()
+    finally:
+        if cursor is not None:
+            cursor.close()
+        connection.close()
+
+
+
+     
 
 

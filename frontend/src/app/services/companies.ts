@@ -4,6 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Company } from '../interfaces/company';
 import { GstApiResponse } from '../interfaces/GstDetailsResponse';
+import { CompanyAuditHistoryPage,CompanyAuditLog } from '../interfaces/company-audit';
 
 @Injectable({
   providedIn: 'root'
@@ -53,6 +54,21 @@ assignUser(companyId: number, userId: number): Observable<Company> {
   return this.http.patch<Company>(
     `${this.apiUrl}/${companyId}/assign-user`,
     null,
+    { params }
+  );
+}
+
+getCompanyHistory(
+  companyId: number,
+  page: number = 0,
+  size: number = 10
+): Observable<CompanyAuditHistoryPage> {
+  const params = new HttpParams()
+    .set('page', page)
+    .set('size', size);
+
+  return this.http.get<CompanyAuditHistoryPage>(
+    `${this.apiUrl}/${companyId}/history`,
     { params }
   );
 }

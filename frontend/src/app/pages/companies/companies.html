@@ -5,12 +5,9 @@
 
   <!-- Main Content -->
   <main class="main-content">
-@if (selectedCompany) {
-  <app-company-detail
-    [company]="selectedCompany"
-    (closed)="selectedCompany = null"
-  />
-}
+    @if (selectedCompany) {
+    <app-company-detail [company]="selectedCompany" (closed)="selectedCompany = null" />
+    }
     <!-- Topbar -->
     <header class="topbar">
       <div>
@@ -28,11 +25,7 @@
         <p>Manage, search and monitor your registered companies.</p>
       </div>
 
-      <button
-        class="primary-button"
-        type="button"
-        (click)="addCompany()"
-      >
+      <button class="primary-button" type="button" (click)="addCompany()">
         <span>＋</span> Add Company
       </button>
     </section>
@@ -89,30 +82,20 @@
         <div class="search-box">
           <span>⌕</span>
 
-          <input
-            type="text"
-            placeholder="Search company name or GSTIN..."
-            aria-label="Search companies by name or GSTIN"
-            [value]="searchTerm"
-             (input)="onSearchInput($any($event.target).value)"
-          />
+          <input type="text" placeholder="Search company name or GSTIN..."
+            aria-label="Search companies by name or GSTIN" [value]="searchTerm"
+            (input)="onSearchInput($any($event.target).value)" />
         </div>
 
-        <select
-          aria-label="Filter by status"
-          [value]="selectedStatus"
-          (change)="selectedStatus = $any($event.target).value; updateFilters()"
-        >
+        <select aria-label="Filter by status" [value]="selectedStatus"
+          (change)="selectedStatus = $any($event.target).value; updateFilters()">
           <option value="">All Statuses</option>
           <option value="ACTIVE">Active</option>
           <option value="INACTIVE">Inactive</option>
         </select>
 
-        <select
-          aria-label="Filter by company type"
-          [value]="selectedType"
-          (change)="selectedType = $any($event.target).value; updateFilters()"
-        >
+        <select aria-label="Filter by company type" [value]="selectedType"
+          (change)="selectedType = $any($event.target).value; updateFilters()">
           <option value="">All Types</option>
           <option value="Pvt Ltd">Pvt Ltd</option>
           <option value="LLP">LLP</option>
@@ -120,11 +103,8 @@
           <option value="Partnership">Partnership</option>
         </select>
 
-        <select
-          aria-label="Filter by state"
-          [value]="selectedState"
-          (change)="selectedState = $any($event.target).value; updateFilters()"
-        >
+        <select aria-label="Filter by state" [value]="selectedState"
+          (change)="selectedState = $any($event.target).value; updateFilters()">
           <option value="">All States</option>
           <option value="Karnataka">Karnataka</option>
           <option value="Maharashtra">Maharashtra</option>
@@ -136,11 +116,7 @@
           <option value="Rajasthan">Rajasthan</option>
         </select>
 
-        <button
-          class="reset-button"
-          type="button"
-          (click)="resetFilters()"
-        >
+        <button class="reset-button" type="button" (click)="resetFilters()">
           Reset
         </button>
 
@@ -154,7 +130,7 @@
               <th>COMPANY</th>
               <th>GSTIN</th>
               <th>TYPE</th>
-              <th>Assigned-User</th> 
+              <th>Assigned-User</th>
               <th>REGISTRATION DATE</th>
               <th>STATUS</th>
               <th>ACTIONS</th>
@@ -163,121 +139,92 @@
 
           <tbody>
             @for (company of paginatedCompanies; track company.id) {
-              <tr>
+            <tr>
 
-                <td>
-                  <div class="company-cell">
-                    <div class="company-avatar">
-                      {{ company.name.charAt(0) }}
-                    </div>
-
-                    <div class="company-info">
-                      <strong>{{ company.name }}</strong>
-                     
-                    </div>
+              <td>
+                <div class="company-cell">
+                  <div class="company-avatar">
+                    {{ company.name.charAt(0) }}
                   </div>
-                </td>
 
-                <td class="gstin-cell">{{ company.gstin }}</td>
-                <td>{{ company.type }}</td>
-             <td>
-  @if (company.owner) {
-    <span class="assigned-user">
-    
-      {{ company.owner.name }}
-    </span>
-  } @else {
-    <span class="unassigned-user">Unassigned</span>
-  }
-</td>
-                <td>{{ company.registrationDate }}</td>
-
-                <td>
-                  <span
-                    class="status"
-                    [class.status-active]="company.status === 'ACTIVE'"
-                    [class.status-inactive]="company.status === 'INACTIVE'"
-                  >
-                    <span class="status-dot"></span>
-                    {{ company.status }}
-                  </span>
-                </td>
-
-                <td>
-                  <div class="actions">
-                    <button
-                      type="button"
-                      title="View company"
-                      aria-label="View company"
-                      (click)="viewCompany(company)"
-                    >
-                     👁︎
-                    </button>
-
-                    <button
-                      type="button"
-                      title="Edit company"
-                      aria-label="Edit company"
-                      (click)="editCompany(company)"
-                    >
-                      ✎
-                    </button>
-
-                    <button
-                      type="button"
-                      title="Delete company"
-                      aria-label="Delete company"
-                      class="delete-action"
-                      (click)="deleteCompany(company)"
-                    >
-                      🗑️
-                    </button>
-                   
-<button
-  type="button"
-  title="Assign User"
-  aria-label="Assign User"
-  class="assign-user"
-  (click)="assignUser(company)"
->
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.7"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  >
-    <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-    <circle cx="10" cy="7" r="4" />
-    <line x1="19" y1="8" x2="19" y2="14" />
-    <line x1="16" y1="11" x2="22" y2="11" />
-  </svg>
-</button>
+                  <div class="company-info">
+                    <strong>{{ company.name }}</strong>
 
                   </div>
-                </td>
+                </div>
+              </td>
 
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="7" class="empty-state">
-                  <div class="empty-icon">▤</div>
-                  <strong>No companies found</strong>
-                  <p>Try changing your search or filters.</p>
+              <td class="gstin-cell">{{ company.gstin }}</td>
+              <td>{{ company.type }}</td>
+              <td>
+                @if (company.owner) {
+                <span class="assigned-user">
 
-                  <button
-                    class="reset-button"
-                    type="button"
-                    (click)="resetFilters()"
-                  >
-                    Clear filters
+                  {{ company.owner.name }}
+                </span>
+                } @else {
+                <span class="unassigned-user">Unassigned</span>
+                }
+              </td>
+              <td>{{ company.registrationDate }}</td>
+
+              <td>
+                <span class="status" [class.status-active]="company.status === 'ACTIVE'"
+                  [class.status-inactive]="company.status === 'INACTIVE'">
+                  <span class="status-dot"></span>
+                  {{ company.status }}
+                </span>
+              </td>
+
+              <td>
+                <div class="actions">
+                  <button type="button" title="View company" aria-label="View company" (click)="viewCompany(company)">
+                    👁︎
                   </button>
-                </td>
-              </tr>
+                  <button type="button" title="View audit history" aria-label="View audit history"
+                    class="history-action" (click)="openAuditHistory(company)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 2" />
+                    </svg>
+                  </button>
+                  <button type="button" title="Edit company" aria-label="Edit company" (click)="editCompany(company)">
+                    ✎
+                  </button>
+
+                  <button type="button" title="Delete company" aria-label="Delete company" class="delete-action"
+                    (click)="deleteCompany(company)">
+                    🗑️
+                  </button>
+
+                  <button type="button" title="Assign User" aria-label="Assign User" class="assign-user"
+                    (click)="assignUser(company)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="10" cy="7" r="4" />
+                      <line x1="19" y1="8" x2="19" y2="14" />
+                      <line x1="16" y1="11" x2="22" y2="11" />
+                    </svg>
+                  </button>
+
+                </div>
+              </td>
+
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="7" class="empty-state">
+                <div class="empty-icon">▤</div>
+                <strong>No companies found</strong>
+                <p>Try changing your search or filters.</p>
+
+                <button class="reset-button" type="button" (click)="resetFilters()">
+                  Clear filters
+                </button>
+              </td>
+            </tr>
             }
           </tbody>
         </table>
@@ -285,63 +232,48 @@
 
       <!-- Pagination -->
 
-<!-- Pagination -->
-<div class="pagination">
-  <p>
-    Showing
-    <strong>{{ startRecord }}–{{ endRecord }}</strong>
-    of
-    <strong>{{ filteredCompanies.length }}</strong>
-    companies
-  </p>
+      <!-- Pagination -->
+      <div class="pagination">
+        <p>
+          Showing
+          <strong>{{ startRecord }}–{{ endRecord }}</strong>
+          of
+          <strong>{{ filteredCompanies.length }}</strong>
+          companies
+        </p>
 
-  <div class="pagination-controls">
+        <div class="pagination-controls">
 
-    <label for="pageSize">Rows per page:</label>
+          <label for="pageSize">Rows per page:</label>
 
-    <select
-      id="pageSize"
-      aria-label="Companies per page"
-      [value]="pageSize"
-      (change)="changePageSize(+$any($event.target).value)"
-    >
-      <option [value]="5">5</option>
-      <option [value]="10">10</option>
-      <option [value]="15">15</option>
-      <option [value]="20">20</option>
-      <option [value]="25">25</option>
-      <option [value]="50">50</option>
-      <option [value]="100">100</option>
-    </select>
+          <select id="pageSize" aria-label="Companies per page" [value]="pageSize"
+            (change)="changePageSize(+$any($event.target).value)">
+            <option [value]="5">5</option>
+            <option [value]="10">10</option>
+            <option [value]="15">15</option>
+            <option [value]="20">20</option>
+            <option [value]="25">25</option>
+            <option [value]="50">50</option>
+            <option [value]="100">100</option>
+          </select>
 
-    <button
-      type="button"
-      [disabled]="currentPage === 1"
-      (click)="changePage(currentPage - 1)"
-    >
-      Previous
-    </button>
+          <button type="button" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)">
+            Previous
+          </button>
 
-    @for (page of [].constructor(totalPages); track $index) {
-      <button
-        type="button"
-        [class.current-page]="currentPage === $index + 1"
-        (click)="changePage($index + 1)"
-      >
-        {{ $index + 1 }}
-      </button>
-    }
+          @for (page of [].constructor(totalPages); track $index) {
+          <button type="button" [class.current-page]="currentPage === $index + 1" (click)="changePage($index + 1)">
+            {{ $index + 1 }}
+          </button>
+          }
 
-    <button
-      type="button"
-      [disabled]="currentPage === totalPages || totalPages === 0"
-      (click)="changePage(currentPage + 1)"
-    >
-      Next
-    </button>
+          <button type="button" [disabled]="currentPage === totalPages || totalPages === 0"
+            (click)="changePage(currentPage + 1)">
+            Next
+          </button>
 
-  </div>
-</div>
+        </div>
+      </div>
 
     </section>
 
@@ -351,24 +283,142 @@
     </footer>
 
   </main>
-@if (showConfirmDialog && companyToDelete; as company) {
-  <app-confirm-dialog
-    [title]="'Delete Company'"
-    [message]="'Are you sure you want to delete ' + company.name + '?'"
-    [confirmText]="'Delete'"
-    [cancelText]="'Cancel'"
-    (confirmed)="confirmDelete()"
-    (cancelled)="cancelDelete()"
-  ></app-confirm-dialog>
-}
-@if(showAssignUser && companyToAssign;as company){
-  <app-assign-user
-  [company]="companyToAssign"
-  (cancelled)="cancelAssign()"
-   (assigned)="onUserAssigned()"
-  ></app-assign-user>
-}
-@if(showViewCompany && selectedCompany){
-  <app-company-detail [company]="selectedCompany"  (closed)="closeViewCompany()"></app-company-detail>
-}
+  @if (showConfirmDialog && companyToDelete; as company) {
+  <app-confirm-dialog [title]="'Delete Company'" [message]="'Are you sure you want to delete ' + company.name + '?'"
+    [confirmText]="'Delete'" [cancelText]="'Cancel'" (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()"></app-confirm-dialog>
+  }
+  @if(showAssignUser && companyToAssign;as company){
+  <app-assign-user [company]="companyToAssign" (cancelled)="cancelAssign()"
+    (assigned)="onUserAssigned()"></app-assign-user>
+  }
+  @if(showViewCompany && selectedCompany){
+  <app-company-detail [company]="selectedCompany" (closed)="closeViewCompany()"></app-company-detail>
+  }
+  @if (showAuditHistory) {
+  <div class="audit-overlay" (click)="closeAuditHistory()">
+    <section class="audit-modal" role="dialog" aria-modal="true" aria-labelledby="audit-title"
+      (click)="$event.stopPropagation()">
+      <header class="audit-header">
+        <div>
+          <h2 id="audit-title">Company Audit History</h2>
+          @if (auditHistoryCompany) {
+          <p>{{ auditHistoryCompany.name }}</p>
+          }
+        </div>
+
+        <button type="button" class="audit-close" aria-label="Close audit history" (click)="closeAuditHistory()">
+          &times;
+        </button>
+      </header>
+
+      <div class="audit-body">
+        @if (auditHistoryLoading) {
+        <p class="audit-message">Loading audit history...</p>
+        } @else if (auditHistoryError) {
+        <div class="audit-message audit-error">
+          <p>{{ auditHistoryError }}</p>
+          <button type="button" (click)="loadAuditHistory()">
+            Retry
+          </button>
+        </div>
+        } @else if (auditHistory.length === 0) {
+        <p class="audit-message">No audit history found for this company.</p>
+        } @else {
+        <div class="audit-timeline">
+          @for (log of auditHistory; track log.id) {
+          <article class="audit-entry">
+            <span class="audit-marker"></span>
+
+            <div class="audit-entry-content">
+              <div class="audit-entry-heading">
+                <strong>{{ log.action }}</strong>
+                <time>{{ log.changedAt | date:'medium' }}</time>
+              </div>
+
+              <p>Actor user ID: {{ log.actorUserId }}</p>
+
+              @if (log.requestedByUserId != null) {
+              <p>Requested by user ID: {{ log.requestedByUserId }}</p>
+              }
+
+              @if (log.requestId != null) {
+              <p>Request ID: {{ log.requestId }}</p>
+              }
+
+              @if (log.changes) {
+              <details class="audit-changes">
+                <summary>View changes</summary>
+
+                <div class="audit-change-list">
+                  @for (change of getAuditChanges(log); track change.key) {
+                  <div class="audit-change-row">
+                    <strong class="audit-field">
+                      {{ change.label }}
+                    </strong>
+
+                    @if (log.action === 'CREATED') {
+                    <div class="audit-value">
+                      {{ formatAuditValue(change.newValue) }}
+                    </div>
+                    } @else if (log.action === 'DELETED') {
+                    <div class="audit-value">
+                      {{ formatAuditValue(change.oldValue ?? change.newValue) }}
+                    </div>
+                    } @else {
+                    <div class="audit-value-comparison">
+                      <div class="audit-old-value">
+                        <span>Previous</span>
+                        <p>{{ formatAuditValue(change.oldValue) }}</p>
+                      </div>
+
+                      <span class="audit-arrow">→</span>
+
+                      <div class="audit-new-value">
+                        <span>New value</span>
+                        <p>{{ formatAuditValue(change.newValue) }}</p>
+                      </div>
+                    </div>
+                    }
+                  </div>
+                  }
+                </div>
+              </details>
+              }
+            </div>
+          </article>
+          }
+        </div>
+        }
+      </div>
+
+      <footer class="audit-footer">
+        <span>{{ auditTotalElements }} record(s)</span>
+
+        <div class="audit-pagination">
+          <button type="button" [disabled]="auditCurrentPage <= 0 || auditHistoryLoading"
+            (click)="changeAuditPage(auditCurrentPage - 1)">
+            Previous
+          </button>
+
+          <span>
+            @if (auditTotalPages > 0) {
+            Page {{ auditCurrentPage + 1 }} of {{ auditTotalPages }}
+            } @else {
+            Page 0 of 0
+            }
+          </span>
+
+          <button type="button" [disabled]="
+              auditCurrentPage >= auditTotalPages - 1 ||
+              auditHistoryLoading ||
+              auditTotalPages === 0
+            " (click)="changeAuditPage(auditCurrentPage + 1)">
+            Next
+          </button>
+        </div>
+      </footer>
+    </section>
+  </div>
+  }
 </div>

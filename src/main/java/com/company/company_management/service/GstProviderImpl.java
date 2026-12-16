@@ -21,7 +21,7 @@ public class GstProviderImpl implements GstProvider {
 
         this.baseUrl = baseUrl;
         this.restClient = restClientBuilder
-                .defaultHeader("x-api-key", apiKey)
+                .defaultHeader("X-API-Key", apiKey)
                 .build();
     }
 
@@ -29,14 +29,14 @@ public class GstProviderImpl implements GstProvider {
     public GstApiResponse fetchDetails(String gstin) {
 
         GstApiResponse response = restClient.get()
-                .uri(baseUrl + "/v1/gstin/{gstin}", gstin)
+                .uri(baseUrl + "/{gstin}", gstin)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .body(GstApiResponse.class);
 
         if (response == null || !response.success()) {
             throw new IllegalStateException(
-                    "GST API returned an unsuccessful response");
+                    "GST verification failed. Check the GSTIN and API response.");
         }
 
         return response;

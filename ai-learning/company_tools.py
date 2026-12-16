@@ -1,4 +1,3 @@
-
 import json
 
 from langchain_core.tools import tool
@@ -8,20 +7,28 @@ from database_service import (
     search_companies,
     get_companies_by_status,
     search_user as db_search_users,
+    get_all_users,
+    get_companies_by_state,
+    get_company_by_state,
 )
 
 
 @tool
 def company_summary() -> str:
     """Get the current total, active, and inactive company counts in CompanyHub."""
-    result = get_company_summary()
-    return json.dumps(result, default=str)
+    try:
+        result = get_company_summary()
+        return json.dumps(result, default=str)
+    except Exception:
+        return json.dumps({
+            "success": False,
+            "error": "Unable to retrieve the company summary.",
+        })
 
 
 @tool
 def search_company(name: str) -> str:
-    """Search for non-deleted CompanyHub companies by name."""
-
+    """Search for non-deleted CompanyHub companies by company name."""
     if not isinstance(name, str) or not name.strip():
         return json.dumps({
             "success": False,
@@ -30,13 +37,11 @@ def search_company(name: str) -> str:
 
     try:
         result = search_companies(name.strip())
-
         return json.dumps({
             "success": True,
             "data": result,
             "count": len(result),
         }, default=str)
-
     except Exception:
         return json.dumps({
             "success": False,
@@ -47,27 +52,56 @@ def search_company(name: str) -> str:
 @tool
 def companies_by_status(status: str) -> str:
     """List non-deleted CompanyHub companies with status ACTIVE or INACTIVE."""
-    result = get_companies_by_status(status)
-    return json.dumps(result, default=str)
+    try:
+        result = get_companies_by_status(status.strip())
+        return json.dumps(result, default=str)
+    except Exception:
+        return json.dumps({
+            "success": False,
+            "error": "Unable to retrieve companies by status.",
+        })
 
 
 @tool
 def search_user(name: str) -> str:
     """Search enabled CompanyHub users by their name."""
-
     if not isinstance(name, str) or not name.strip():
-        return "Please provide a user name to search for."
+        return json.dumps({
+            "success": False,
+            "message": "Please provide a user name to search for.",
+        })
 
-    result = db_search_users(name.strip())
-    return json.dumps(result, default=str)
+    try:
+        result = db_search_users(name.strip())
+        return json.dumps(result, default=str)
+    except Exception:
+        return json.dumps({
+            "success": False,
+            "error": "User search failed.",
+        })
+
+
+@tool
+def list_users() -> str:
+    """List all enabled CompanyHub users, returning their IDs, names, and emails."""
+    try:
+        users = get_all_users()
+        return json.dumps({
+            "success": True,
+            "count": len(users),
+            "users": users,
+        }, default=str)
+    except Exception:
+        return json.dumps({
+            "success": False,
+            "error": "Unable to retrieve CompanyHub users.",
+            "users": [],
+        })
 
 
 @tool
 def find_companies_for_deletion(name: str) -> str:
-    """Search for companies that the user may want to delete.
-    This tool only searches; it never deletes or modifies a company.
-    """
-
+    """Search for companies the user may want to delete. This tool only searches and never deletes or modifies a company."""
     if not isinstance(name, str) or not name.strip():
         return json.dumps({
             "success": False,
@@ -77,7 +111,6 @@ def find_companies_for_deletion(name: str) -> str:
 
     try:
         results = search_companies(name.strip())
-
         return json.dumps({
             "success": True,
             "message": (
@@ -88,7 +121,6 @@ def find_companies_for_deletion(name: str) -> str:
             "count": len(results),
             "companies": results,
         }, default=str)
-
     except Exception:
         return json.dumps({
             "success": False,
@@ -96,19 +128,84 @@ def find_companies_for_deletion(name: str) -> str:
             "companies": [],
         })
 
-def find_companies_by_state(name:str)->str:
-    {
-        
-    }
+
+@tool
+def companies_by_state(state: str) -> str:
+    """List actual non-deleted CompanyHub companies in a specified state , such as Karnataka."""
+    if not isinstance(state, str) or not state.strip():
+        return json.dumps({
+            "success": False,
+            "message": "Please provide a state name.",
+            "companies": [],
+        })
+
+    try:
+        companies = get_company_by_state(state.strip())
+
+        return json.dumps({
+            "success": True,
+            "state": state.strip(),
+            "count": len(companies),
+            "companies": companies,
+            "message": (
+                "Companies retrieved successfully."
+                if companies
+                else "No companies found for this state in CompanyHub."
+            ),
+        }, default=str)
+    except Exception:
+        return json.dumps({
+            "success": False,
+            "message": "Company search failed. No records were returned.",
+            "companies": [],
+        })
 
 
+@tool
+def find_companies_by_state(state: str = "") -> str:
+    """Analyze active CompanyHub companies by state. Use an empty state to find the state with the most active companies, or provide a state name to get its active-company count."""
+    try:
+        state = state.strip() if isinstance(state, str) else ""
+
+        rows = get_companies_by_state(
+            state=state or None,
+            status="ACTIVE",
+        )
+
+        if state:
+            count = rows[0]["company_count"] if rows else 0
+
+            return json.dumps({
+                "success": True,
+                "state": state,
+                "active_company_count": count,
+                "data": rows,
+            }, default=str)
+
+        return json.dumps({
+            "success": True,
+            "top_state": rows[0] if rows else None,
+            "state_count": len(rows),
+            "data": rows,
+        }, default=str)
+
+    except Exception:
+        return json.dumps({
+            "success": False,
+            "error": "Failed to retrieve active company counts by state.",
+        })
+
+
+# Register every tool exactly once.
 COMPANY_TOOLS = [
-
     company_summary,
     search_company,
     companies_by_status,
     search_user,
+    list_users,
     find_companies_for_deletion,
+    companies_by_state,
+    find_companies_by_state,
 ]
 
 TOOLS_BY_NAME = {

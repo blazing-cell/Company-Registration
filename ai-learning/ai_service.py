@@ -1,6 +1,6 @@
 
 import os
-
+from langchain_ollama import ChatOllama
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 

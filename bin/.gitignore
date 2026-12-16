@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+/.gitattributes
+/.gitignore
+/.mvn/
+/README.md
+/ai-learning/
+/frontend/

@@ -2,7 +2,10 @@
 package com.company.company_management.service;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -22,7 +25,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service
 public class CompanyRequestService {
-
+	
+	private final CompanyAuditService companyAuditService;
     private final CompanyRequestRepository requestRepository;
     private final CompanyRepository companyRepository;
     private final UserRepository userRepository;
@@ -32,11 +36,14 @@ public class CompanyRequestService {
             CompanyRequestRepository requestRepository,
             CompanyRepository companyRepository,
             UserRepository userRepository,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            CompanyAuditService companyAuditService) {
+
         this.requestRepository = requestRepository;
         this.companyRepository = companyRepository;
         this.userRepository = userRepository;
         this.objectMapper = objectMapper;
+        this.companyAuditService = companyAuditService;
     }
 
     private User getCurrentUser() {
@@ -247,6 +254,85 @@ public class CompanyRequestService {
         return requestRepository
                 .findByStatusOrderByCreatedAtAsc(RequestStatus.PENDING);
     }
+    private Map<String, Object> snapshotCompany(Company company) {
+        Map<String, Object> snapshot = new LinkedHashMap<>();
+
+        snapshot.put("name", company.getName());
+        snapshot.put("legalName", company.getLegalName());
+        snapshot.put("tradeName", company.getTradeName());
+        snapshot.put("registrationDate", company.getRegistrationDate());
+        snapshot.put("gstin", company.getGstin());
+        snapshot.put("pan", company.getPan());
+        snapshot.put("type", company.getType());
+        snapshot.put("status", company.getStatus());
+        snapshot.put("address", company.getAddress());
+        snapshot.put("country", company.getCountry());
+        snapshot.put("state", company.getState());
+        snapshot.put("city", company.getCity());
+        snapshot.put("pincode", company.getPincode());
+        snapshot.put("email", company.getEmail());
+        snapshot.put("phone", company.getPhone());
+        snapshot.put("website", company.getWebsite());
+
+        return snapshot;
+    }
+
+    private Map<String, Object> findChanges(
+            Map<String, Object> before,
+            Map<String, Object> after) {
+
+        Map<String, Object> changes = new LinkedHashMap<>();
+
+        for (String field : after.keySet()) {
+            Object oldValue = before.get(field);
+            Object newValue = after.get(field);
+
+            if (!Objects.equals(oldValue, newValue)) {
+                Map<String, Object> difference = new LinkedHashMap<>();
+                difference.put("old", oldValue);
+                difference.put("new", newValue);
+
+                changes.put(field, difference);
+            }
+        }
+
+        return changes;
+    }
+
+    private Map<String, Object> createdChanges(Company company) {
+        Map<String, Object> changes = new LinkedHashMap<>();
+
+        snapshotCompany(company).forEach((field, value) -> {
+            Map<String, Object> difference = new LinkedHashMap<>();
+            difference.put("old", null);
+            difference.put("new", value);
+
+            changes.put(field, difference);
+        });
+
+        return changes;
+    }
+
+    private void recordApprovalAudit(
+            Company company,
+            CompanyRequest request,
+            User reviewer,
+            String action,
+            Map<String, Object> changes) {
+
+        if (changes.isEmpty()) {
+            return;
+        }
+
+        companyAuditService.record(
+                company.getId(),
+                action,
+                reviewer.getId(),
+                request.getRequestedBy().getId(),
+                request.getId(),
+                toJson(changes)
+        );
+    }
 
     // ADMIN: Approve a request and apply its changes
     @Transactional
@@ -260,14 +346,11 @@ public class CompanyRequestService {
             RequestType type = request.getRequestType();
 
             switch (type) {
-                case CREATE -> approveCreate(request);
-
-                case UPDATE -> approveUpdate(request);
-
-                case STATUS_CHANGE -> approveStatusChange(request);
-
-                case DELETE -> approveDelete(request);
-            }
+            case CREATE -> approveCreate(request, reviewer);
+            case UPDATE -> approveUpdate(request, reviewer);
+            case STATUS_CHANGE -> approveStatusChange(request, reviewer);
+            case DELETE -> approveDelete(request, reviewer);
+        }
         } catch (JsonProcessingException exception) {
             throw new IllegalArgumentException(
                     "Could not read the submitted request data", exception);
@@ -281,8 +364,9 @@ public class CompanyRequestService {
         return requestRepository.save(request);
     }
 
-    private void approveCreate(CompanyRequest request)
-            throws JsonProcessingException {
+    private void approveCreate(
+            CompanyRequest request,
+            User reviewer) throws JsonProcessingException {
 
         Company company = objectMapper.readValue(
                 request.getRequestData(), Company.class);
@@ -298,7 +382,15 @@ public class CompanyRequestService {
                     "A company with this GSTIN already exists");
         }
 
-        companyRepository.save(company);
+        Company savedCompany = companyRepository.save(company);
+
+        recordApprovalAudit(
+                savedCompany,
+                request,
+                reviewer,
+                "CREATED",
+                createdChanges(savedCompany)
+        );
     }
 
     private Company getCompanyForApproval(CompanyRequest request) {
@@ -321,29 +413,50 @@ public class CompanyRequestService {
         return company;
     }
 
-    private void approveUpdate(CompanyRequest request)
-            throws JsonProcessingException {
+    private void approveUpdate(
+            CompanyRequest request,
+            User reviewer) throws JsonProcessingException {
 
         Company existing = getCompanyForApproval(request);
+
+        Map<String, Object> before = snapshotCompany(existing);
+
         Company submitted = objectMapper.readValue(
                 request.getRequestData(), Company.class);
 
         if (submitted.getGstin() != null
                 && !submitted.getGstin().isBlank()
-                && !submitted.getGstin().equalsIgnoreCase(existing.getGstin())
+                && !submitted.getGstin()
+                        .equalsIgnoreCase(existing.getGstin())
                 && companyRepository.existsByGstin(submitted.getGstin())) {
             throw new IllegalArgumentException(
                     "A company with this GSTIN already exists");
         }
 
         copyEditableFields(submitted, existing);
-        companyRepository.save(existing);
+
+        Company savedCompany = companyRepository.save(existing);
+
+        Map<String, Object> after = snapshotCompany(savedCompany);
+        Map<String, Object> changes = findChanges(before, after);
+
+        recordApprovalAudit(
+                savedCompany,
+                request,
+                reviewer,
+                "UPDATED",
+                changes
+        );
     }
 
-    private void approveStatusChange(CompanyRequest request)
-            throws JsonProcessingException {
+    private void approveStatusChange(
+            CompanyRequest request,
+            User reviewer) throws JsonProcessingException {
 
         Company existing = getCompanyForApproval(request);
+
+        Map<String, Object> before = snapshotCompany(existing);
+
         Company submitted = objectMapper.readValue(
                 request.getRequestData(), Company.class);
 
@@ -354,13 +467,50 @@ public class CompanyRequestService {
         }
 
         existing.setStatus(submitted.getStatus().toUpperCase());
-        companyRepository.save(existing);
+
+        Company savedCompany = companyRepository.save(existing);
+
+        Map<String, Object> changes = findChanges(
+                before,
+                snapshotCompany(savedCompany)
+        );
+
+        recordApprovalAudit(
+                savedCompany,
+                request,
+                reviewer,
+                "STATUS_CHANGED",
+                changes
+        );
     }
 
-    private void approveDelete(CompanyRequest request) {
+    private void approveDelete(
+            CompanyRequest request,
+            User reviewer) {
+
         Company existing = getCompanyForApproval(request);
+
+        Map<String, Object> before = snapshotCompany(existing);
+
         existing.setDeleted(true);
-        companyRepository.save(existing);
+
+        Company savedCompany = companyRepository.save(existing);
+
+        Map<String, Object> changes = new LinkedHashMap<>();
+        Map<String, Object> deletedChange = new LinkedHashMap<>();
+
+        deletedChange.put("old", false);
+        deletedChange.put("new", true);
+
+        changes.put("deleted", deletedChange);
+
+        recordApprovalAudit(
+                savedCompany,
+                request,
+                reviewer,
+                "DELETED",
+                changes
+        );
     }
 
     private void copyEditableFields(

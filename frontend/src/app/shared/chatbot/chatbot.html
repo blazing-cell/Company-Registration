@@ -1,17 +1,9 @@
-
-<button
-  class="chat-toggle"
-  type="button"
-  (click)="toggleChat()"
-  [attr.aria-expanded]="isOpen"
+<button class="chat-toggle" type="button" (click)="toggleChat()" [attr.aria-expanded]="isOpen"
   aria-label="Toggle CompanyHub AI assistant">
   {{ isOpen ? '×' : 'AI' }}
 </button>
 
-<section
-  class="chat-panel"
-  *ngIf="isOpen"
-  aria-label="CompanyHub AI assistant">
+<section class="chat-panel" *ngIf="isOpen" aria-label="CompanyHub AI assistant">
 
   <header class="chat-header">
     <div>
@@ -19,61 +11,38 @@
       <small>Company assistant</small>
     </div>
 
-    <button
-      type="button"
-      class="close-button"
-      (click)="toggleChat()"
-      aria-label="Close chatbot">
+    <button type="button" class="close-button" (click)="toggleChat()" aria-label="Close chatbot">
       ×
     </button>
   </header>
 
   <div class="chat-messages" aria-live="polite">
-    <div
-      *ngFor="let item of messages"
-      class="message"
-      [class.user-message]="item.role === 'user'"
+    <div *ngFor="let item of messages" class="message" [class.user-message]="item.role === 'user'"
       [class.assistant-message]="item.role === 'assistant'">
 
-    <div
-  class="message-content"
-  [innerHTML]="formatMessage(item.text)">
-</div>
+      <div class="message-content" [innerHTML]="formatMessage(item.text)">
+      </div>
     </div>
-      
+
     <div *ngIf="isLoading" class="loading-message">
       Thinking...
     </div>
   </div>
 
   <form class="chat-input" (ngSubmit)="sendMessage()">
-    <input
-      type="text"
-      name="message"
-      [(ngModel)]="message"
-      placeholder="Ask CompanyHub..."
-      [disabled]="isLoading"
+    <input type="text" name="message" [(ngModel)]="message" placeholder="Ask CompanyHub..." [disabled]="isLoading"
       autocomplete="off" />
 
-    <button
-      type="submit"
-      [disabled]="isLoading || !message.trim()">
+    <button type="submit" [disabled]="isLoading || !message.trim()">
       Send
     </button>
   </form>
 </section>
 
 <!-- Company selection dialog -->
-<div
-  class="dialog-backdrop"
-  *ngIf="showSelectionDialog"
-  (click)="cancelSelection()">
+<div class="dialog-backdrop" *ngIf="showSelectionDialog" (click)="cancelSelection()">
 
-  <section
-    class="dialog"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="selection-title"
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="selection-title"
     (click)="$event.stopPropagation()">
 
     <h3 id="selection-title">Select a company</h3>
@@ -81,10 +50,7 @@
     <p>Choose the exact company you want to delete.</p>
 
     <div class="company-options">
-      <button
-        type="button"
-        class="company-option"
-        *ngFor="let company of deletionCandidates"
+      <button type="button" class="company-option" *ngFor="let company of deletionCandidates"
         (click)="selectCompany(company)">
 
         <strong>{{ company.name }}</strong>
@@ -101,25 +67,16 @@
       </button>
     </div>
 
-    <button
-      type="button"
-      class="secondary-button"
-      (click)="cancelSelection()">
+    <button type="button" class="secondary-button" (click)="cancelSelection()">
       Cancel
     </button>
   </section>
 </div>
 
 <!-- Confirmation dialog -->
-<div
-  class="dialog-backdrop"
-  *ngIf="showConfirmationDialog && selectedCompany">
+<div class="dialog-backdrop" *ngIf="showConfirmationDialog && selectedCompany">
 
-  <section
-    class="dialog"
-    role="alertdialog"
-    aria-modal="true"
-    aria-labelledby="confirmation-title">
+  <section class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmation-title">
 
     <h3 id="confirmation-title">Confirm deletion</h3>
 
@@ -135,29 +92,21 @@
     </p>
 
     <div class="dialog-actions">
-      <button
-        type="button"
-        class="secondary-button"
-        (click)="cancelConfirmation()">
+      <button type="button" class="secondary-button" (click)="cancelConfirmation()">
         Cancel
       </button>
 
-      <button
-        type="button"
-        class="danger-button"
-        (click)="confirmDeletion()">
+      <button type="button" class="danger-button" (click)="confirmDeletion()">
         Confirm
       </button>
     </div>
   </section>
- 
-@if (showConfirmationDialog && selectedCompany) {
-  <app-confirm-dialog
-    [title]="'Delete Company'"
-    [message]="'Are you sure you want to delete ' + selectedCompany.name + '?'"
-    (cancelled)="cancelConfirmation()"
+
+  @if (showConfirmationDialog && selectedCompany) {
+  <app-confirm-dialog [title]="'Delete Company'"
+    [message]="'Are you sure you want to delete ' + selectedCompany.name + '?'" (cancelled)="cancelConfirmation()"
     (confirmed)="confirmDeletion()">
   </app-confirm-dialog>
-}
+  }
 
 </div>

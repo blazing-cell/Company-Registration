@@ -7,11 +7,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record GstApiResponse(
         boolean success,
-        String gstin,
         GstApiData data
 ) {
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record GstApiData(
+
+            @JsonProperty("gstin")
             String gstin,
 
             @JsonProperty("legal_name")
@@ -20,29 +22,32 @@ public record GstApiResponse(
             @JsonProperty("trade_name")
             String tradeName,
 
-            String status,
+            @JsonProperty("pan")
+            String pan,
 
-            @JsonProperty("taxpayer_type")
-            String taxpayerType,
+            @JsonProperty("status")
+            String status,
 
             @JsonProperty("registration_date")
             String registrationDate,
 
+            @JsonProperty("taxpayer_type")
+            String taxpayerType,
+
+            @JsonProperty("constitution")
+            String constitution,
+
+            @JsonProperty("address")
             String address,
-            String city,
-            String pincode,
 
-            @JsonProperty("address_details")
-            AddressDetails addressDetails
-    ) {
-    }
-
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record AddressDetails(
+            @JsonProperty("state")
             String state,
-            String pincode,
-            String floor,
-            String street
+
+            @JsonProperty("district")
+            String district,
+
+            @JsonProperty("pincode")
+            String pincode
     ) {
     }
 }
